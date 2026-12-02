@@ -157,12 +157,12 @@ Edit target: the newly generated portrait draft supplied here, NOT either origin
 
 | File | Card | Prompt core | Alt text |
 |---|---|---|---|
-| `galerie_koncentrace.png` | Logaritmus · koncentrace | A rack of laboratory test tubes whose liquid colour ranges from almost clear to deeply saturated across the row, suggesting concentrations differing by orders of magnitude; the finch peers at the darkest tube. | „Zkumavky s roztoky hormonu, jejichž koncentrace se liší o několik řádů.“ |
-| `galerie_populace.png` | Logaritmus · populace | A green leaf seen in three small vignettes left to right: a few aphids, a small group, then a dense colony covering the leaf; multiplicative growth without arrows or numbers. | „Populace mšic na listu roste z několika jedinců na celou kolonii.“ |
-| `galerie_savci.png` | Logaritmus · velikost těla | A mouse, a cat and an elephant standing side by side at natural relative scale, the mouse tiny at the elephant's foot; gentle humour. | „Myš, kočka a slon vedle sebe ukazují obrovský rozsah hmotností savců.“ |
-| `galerie_hmyz.png` | Odmocnina · počty s nulami | Several pitfall traps (cups sunk in soil) seen from above: some empty, some with one or two beetles, one with several. | „Zemní pasti s různým počtem brouků, některé prázdné.“ |
-| `galerie_gradient.png` | z-skóre · gradient prostředí | Sampling sites on a mountain slope from a warm valley to a cold summit, with a thermometer, a small rain cloud and a plain altitude marker post, without marks or numbers. | „Lokality na svahu hory s teploměrem, dešťovým mrakem a výškovou značkou.“ |
-| `galerie_trend.png` | Centrování · trend v čase | An ornithologist (seen from behind) counting birds at the same lakeside spot, shown as three small seasonal vignettes indicating repeated years; no calendar text. | „Ornitolog počítá ptáky na stejném místě v řadě let.“ |
+| `galerie_koncentrace.png` | Logaritmus: koncentrace | A rack of laboratory test tubes whose liquid colour ranges from almost clear to deeply saturated across the row, suggesting concentrations differing by orders of magnitude; the finch peers at the darkest tube. | „Zkumavky s roztoky hormonu, jejichž koncentrace se liší o několik řádů.“ |
+| `galerie_populace.png` | Logaritmus: populace | A green leaf seen in three small vignettes left to right: a few aphids, a small group, then a dense colony covering the leaf; multiplicative growth without arrows or numbers. | „Populace mšic na listu roste z několika jedinců na celou kolonii.“ |
+| `galerie_savci.png` | Logaritmus: velikost těla | A mouse, a cat and an elephant standing side by side at natural relative scale, the mouse tiny at the elephant's foot; gentle humour. | „Myš, kočka a slon vedle sebe ukazují obrovský rozsah hmotností savců.“ |
+| `galerie_hmyz.png` | Odmocnina: počty s nulami | Several pitfall traps (cups sunk in soil) seen from above: some empty, some with one or two beetles, one with several. | „Zemní pasti s různým počtem brouků, některé prázdné.“ |
+| `galerie_gradient.png` | z-skóre: gradient prostředí | Sampling sites on a mountain slope from a warm valley to a cold summit, with a thermometer, a small rain cloud and a plain altitude marker post, without marks or numbers. | „Lokality na svahu hory s teploměrem, dešťovým mrakem a výškovou značkou.“ |
+| `galerie_trend.png` | Centrování: trend v čase | An ornithologist (seen from behind) counting birds at the same lakeside spot, shown as three small seasonal vignettes indicating repeated years; no calendar text. | „Ornitolog počítá ptáky na stejném místě v řadě let.“ |
 
 #### Gallery generation and validation — 2026-10-14
 
@@ -217,6 +217,6 @@ Edit only the newly generated mammal illustration draft supplied here. Correct t
 |---|---|---|---|
 | `galapagy-satelit-2002.jpg` | J. Descloitres, MODIS Rapid Response Project, NASA/GSFC, 12 March 2002; identical copy of `Learning_materials/images/galapagy-satelit-2002.jpg` (provenance in `Learning_materials/images/README.md`) | Public domain (NASA) | Opening hook slide; reference asset for the title image |
 
-## Slide positions in the current deck (2026-10-14, 58 slides)
+## Slide positions in the current deck (2026-12-01, 61 slides)
 
-The slide numbers in the generation records above refer to the 55-slide draft. Current positions: title image T2 on slide 1; G1 `ostrovy_pruzkum.png` on 9; G2 `ostrovy_hlina.png` on 35; the six gallery images on 36; G3 `ostrovy_parabola.png` on 43; G4 `ostrovy_propojeni.png` on 58. In addition to the title image, the deck has 4 in-deck illustrations plus 6 gallery images. This is above the guideline of about 3–5; the gallery was approved by Ondřej Mottl on 2026-10-14.
+The slide numbers in the generation records above refer to the 55-slide draft. Current positions: title image T2 on slide 1; G1 `ostrovy_pruzkum.png` on 9; G2 `ostrovy_hlina.png` on 38; the six gallery images on 39; G3 `ostrovy_parabola.png` on 45; G4 `ostrovy_propojeni.png` on 61. The Shapiro–Wilk slide inserted on 2026-11-30 moved G2 to G4 by one slide; on 2026-12-01 two checkpoint slides and two refresher slides were added and two slides merged into their neighbours (net +2 before G2 and G3). Later on 2026-12-01 (amendment E), two lineup slides were added (one before G2, one after G3) and two slides were dropped (one before G2, one between the gallery and G3), so G3 moved back by one. In addition to the title image, the deck has 4 in-deck illustrations plus 6 gallery images. This is above the guideline of about 3–5; the gallery was approved by Ondřej Mottl on 2026-10-14.

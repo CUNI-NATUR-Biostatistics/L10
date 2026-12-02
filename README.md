@@ -20,6 +20,7 @@ Práce s šikmými daty a zakřivenými vztahy je v biologii běžná a připrav
 
 Po prostudování této lekce dokážete:
 
+- po každém lineárním modelu zkontrolovat, zda splňuje své předpoklady (tvar vztahu, nezávislost pozorování, stejný rozptyl a přibližně normální tvar residuí), a posoudit, co jejich porušení znamená pro závěr;
 - popsat tvar rozdělení proměnné nebo residuí pomocí histogramu a Q–Q grafu a posoudit, zda je pro lineární model podstatný;
 - rozlišit transformace, které mění jen polohu a měřítko (z-skóre, centrování, změna jednotek), od transformací, které mění tvar (logaritmus, odmocnina);
 - rozpoznat nelineární vztah v datech a navrhnout jednoduché řešení;

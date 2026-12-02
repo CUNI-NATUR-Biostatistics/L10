@@ -8,90 +8,90 @@
   "title": "L10 – Opakování předchozí lekce – 2026/27",
   "questions": [
     {
-      "id": "delta-aic-ruzne-sklony",
-      "text": "Jaké je ΔAIC modelu Různé sklony?",
+      "id": "delta-aic-hnojivo",
+      "text": "Výšku 40 rostlin (simulovaná data) jsme popsali čtyřmi kandidátními modely se stejnou odezvou a na stejných pozorováních. Jaké je ΔAIC modelu Hnojivo?",
       "options": [
         {
           "id": "nula",
           "label": "0"
         },
         {
-          "id": "tri-cele-dve",
-          "label": "3,2"
+          "id": "trinact",
+          "label": "asi 13"
         },
         {
-          "id": "minus-dve-cele-osm",
-          "label": "−2,8"
+          "id": "minus-osm",
+          "label": "asi −8"
         },
         {
-          "id": "dve-cele-osm",
-          "label": "2,8"
+          "id": "osm",
+          "label": "asi 8"
         }
       ],
-      "correctOptionId": "dve-cele-osm",
-      "explanation": "ΔAIC je rozdíl od nejnižšího AIC v sadě, tedy od modelu Posun mezi druhy: 398,27 − 395,44 ≈ 2,8. Nula patří nejlepšímu modelu a ΔAIC nikdy není záporné.",
+      "correctOptionId": "osm",
+      "explanation": "ΔAIC je rozdíl od nejnižšího AIC v sadě, tedy od modelu Hnojivo + světlo: 244 − 236 = 8 (z nezaokrouhlených hodnot 7,9). Nula patří nejlepšímu modelu, 13 je rozdíl mezi modely Světlo a Hnojivo a ΔAIC nikdy není záporné.",
       "media": {
         "path": "assets/l09-aic.png",
-        "alt": "Tabulka AIC tří kandidátních modelů pro výšku stromů ze stejných 63 stromů: Společná přímka 398,64, Posun mezi druhy 395,44, Různé sklony 398,27.",
-        "provenance": "Rendered by R/render_pollslive_assets.R from the approved L09 teaching data (data/allometrie_stromu.csv, line-ending-normalised SHA-256 pinned in the script) and the three L09 candidate models; checksum pinned in R/verify_pollslive_assets.R."
+        "alt": "Tabulka AIC čtyř kandidátních modelů pro výšku 40 rostlin ze simulovaných dat, zaokrouhleno na celá čísla: Jediný průměr 264, Hnojivo 244, Světlo 257, Hnojivo + světlo 236.",
+        "provenance": "Rendered by R/render_pollslive_assets.R from simulated data (set.seed(383); 40 plants, height ~ fertiliser dose + light) and four candidate models; AIC rounded to whole numbers, rounded and exact differences guarded in the script; checksum pinned in R/verify_pollslive_assets.R."
       }
     },
     {
       "id": "nahodny-prediktor",
-      "text": "Do modelu Různé sklony přidáme náhodná čísla, která s výškou stromu nesouvisejí. Co se stane?",
+      "text": "Stejné simulované rostliny: model Hnojivo + světlo má R² a adjustované R² podle obrázku. Přidáme do něj jako další prediktor náhodná čísla, která s výškou rostliny nesouvisejí. Které hodnoty po přidání nejspíš uvidíme?",
       "options": [
         {
           "id": "obe-klesnou",
-          "label": "R² i adjustované R² obvykle klesnou."
+          "label": "R² 0,53; adjustované R² 0,51"
         },
         {
           "id": "r2-klesne-adj-vzroste",
-          "label": "R² obvykle klesne, adjustované R² vzroste."
+          "label": "R² 0,54; adjustované R² 0,54"
         },
         {
           "id": "r2-neklesne-adj-klesne",
-          "label": "R² neklesne, adjustované R² obvykle klesne."
+          "label": "R² 0,56; adjustované R² 0,52"
         },
         {
           "id": "obe-vzrostou",
-          "label": "R² i adjustované R² obvykle vzrostou."
+          "label": "R² 0,58; adjustované R² 0,56"
         }
       ],
       "correctOptionId": "r2-neklesne-adj-klesne",
-      "explanation": "R² po přidání koeficientu nikdy neklesne, ani u nesmyslného prediktoru. Adjustované R² za koeficient navíc penalizuje, takže bez skutečného zlepšení obvykle klesne.",
+      "explanation": "R² po přidání koeficientu nikdy neklesne, ani u náhodných čísel; v simulaci vzrostlo z 0,55 na 0,56. Adjustované R² za koeficient navíc penalizuje, takže bez skutečného zlepšení obvykle klesne, zde z 0,53 na 0,52. Výrazný nárůst obou hodnot náhodná čísla obvykle nezpůsobí.",
       "media": {
         "path": "assets/l09-r2-adjustovane.png",
-        "alt": "Tabulka tří kandidátních modelů pro výšku stromů s počtem koeficientů, R² a adjustovaným R². Model Různé sklony má nejvyšší R², model Posun mezi druhy nejvyšší adjustované R².",
-        "provenance": "Deterministically rendered by R/render_pollslive_assets.R from approved L09 teaching data (data/allometrie_stromu.csv, same content as L09 data/allometrie_stromu.csv at revision 1723cb5fffa5c7ace7b5dbba8f89852a1b1a4078; line-ending-normalised source SHA-256 454dde41426a44d5f206564c0d732f772ded8a1d4ff82816fcd3a4eaae7a9338); metrics computed from the three L09 candidate models; asset SHA-256 31CA63018D19BBCA00ED132F4ED142B1382B8EDC0CD0FE7AC6190703312C16AA."
+        "alt": "Tabulka modelu Hnojivo + světlo pro výšku 40 rostlin ze simulovaných dat, před přidáním náhodných čísel: 3 koeficienty, R² 0,55, adjustované R² 0,53.",
+        "provenance": "Rendered by R/render_pollslive_assets.R from simulated data (set.seed(383); 40 plants, height ~ fertiliser dose + light) and four candidate models; R2 and adjusted R2 of the model with both predictors, before and after adding a random predictor drawn in the same script, both guarded at two decimals; checksum pinned in R/verify_pollslive_assets.R."
       }
     },
     {
-      "id": "oblouk-co-s-tim",
-      "text": "Residua modelu Posun mezi druhy tvoří oblouk. Co s tím uděláme?",
+      "id": "poradi-kroku",
+      "text": "Minulá lekce: postup analýzy s několika kandidátními modely. V jakém pořadí kroky z obrázku provedeme?",
       "options": [
         {
-          "id": "zvolit-ruzne-sklony",
-          "label": "Zvolíme model Různé sklony, protože má nejvyšší R²."
+          "id": "data-prvni",
+          "label": "2 → 4 → 5 → 1 → 3"
         },
         {
-          "id": "zakriveny-tvar",
-          "label": "Mezi kandidáty přidáme model se zakřiveným tvarem vztahu."
+          "id": "spravne",
+          "label": "4 → 2 → 5 → 1 → 3"
         },
         {
-          "id": "aic-uz-vybral",
-          "label": "Nic; AIC už z nabízených kandidátů vybral nejlepší model."
+          "id": "kandidati-po-porovnani",
+          "label": "4 → 2 → 1 → 5 → 3"
         },
         {
-          "id": "vyradit-stromy",
-          "label": "Vyřadíme stromy s největšími residui a model fitujeme znovu."
+          "id": "data-az-po-porovnani",
+          "label": "4 → 5 → 1 → 2 → 3"
         }
       ],
-      "correctOptionId": "zakriveny-tvar",
-      "explanation": "Oblouk znamená, že přímky nevystihují tvar vztahu. AIC vybírá jen z nabídnutých kandidátů a i Různé sklony jsou přímky. Stromy kvůli tomu nemažeme.",
+      "correctOptionId": "spravne",
+      "explanation": "Nejdřív biologická otázka (4), pak prohlédnout a zobrazit data (2). Sadu kandidátů sestavíme předem z biologie (5), teprve pak je porovnáme pomocí AIC (1) a vybraný model zkontrolujeme (3). Sestavit kandidáty až podle výsledků porovnání znamená hledat model v datech; data prohlížíme dřív, než odhadneme jakýkoli model.",
       "media": {
-        "path": "assets/l09-oblouk-residui.png",
-        "alt": "Bodový graf residuí modelu Posun mezi druhy proti odhadnuté výšce stromu s vyhlazenou křivkou. Residua nízkých a vysokých stromů leží převážně pod nulou, středních nad nulou.",
-        "provenance": "Deterministically rendered by R/render_pollslive_assets.R from approved L09 teaching data (data/allometrie_stromu.csv, same content as L09 data/allometrie_stromu.csv at revision 1723cb5fffa5c7ace7b5dbba8f89852a1b1a4078; line-ending-normalised source SHA-256 454dde41426a44d5f206564c0d732f772ded8a1d4ff82816fcd3a4eaae7a9338); residuals of the L09 additive model with a loess smoother; asset SHA-256 4B7C8B29B1886B8F94879916E2090B16749D0B508A17391897CAB64A5384AD20."
+        "path": "assets/l09-postup.png",
+        "alt": "Pět očíslovaných kroků analýzy v zamíchaném pořadí: 1 Porovnejte modely pomocí AIC. 2 Prohlédněte a zobrazte data. 3 Zkontrolujte předpoklady vybraného modelu. 4 Položte biologickou otázku. 5 Sestavte biologicky zdůvodněné kandidáty.",
+        "provenance": "Rendered by R/render_pollslive_assets.R; the step wording shortens steps 1, 2, 3, 5 and 6 of the seven-step workflow in L09 Learning_materials/skripta.qmd; the shuffled card order and the keyed order 4, 2, 5, 1, 3 are guarded in the script; checksum pinned in R/verify_pollslive_assets.R."
       }
     }
   ]

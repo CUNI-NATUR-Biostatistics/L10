@@ -13,11 +13,11 @@ here::i_am("R/verify_pollslive_assets.R")
 approved_assets <-
   c(
     "l09-aic.png" =
-      "382eab2835c7954dbe6f6d09f55be922276cf51b32909ccc7d247567ea8d7d74",
+      "73a8dd1c74e7d19391055703b88f31a4b6afdb4c14dcd765c29b205add6f0ec7",
     "l09-r2-adjustovane.png" =
-      "31ca63018d19bbca00ed132f4ed142b1382b8edc0cd0fe7ac6190703312c16aa",
-    "l09-oblouk-residui.png" =
-      "4b7c8b29b1886b8f94879916e2090b16749d0b508a17391897cab64a5384ad20"
+      "a9a9bb3b37830b51b0dd5699ba5a26e13945454ceb5b5135ec4470bbf3a9949f",
+    "l09-postup.png" =
+      "87fb3e085eca37e41f89a620b89e9887cafca03ec2f781b4a7e41e3e35306f1e"
   )
 
 asset_paths <-

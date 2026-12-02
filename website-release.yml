@@ -19,8 +19,14 @@ resources:
   data:
     - label: "Počty druhů na ostrovech Galapág"
       path: data/druhy_galapagy.csv
+    - label: "Tučňáci z Palmerova souostroví"
+      path: data/palmer_penguins.csv
+    - label: "Data Old Faithful 2024"
+      path: data/old_faithful_2024.csv
+    - label: "Allometrie stromů"
+      path: data/allometrie_stromu.csv
   extras:
     - label: "Licence materiálů a kódu"
       path: LICENSE.md
-    - label: "Původ dat o ostrovech Galapág"
+    - label: "Původ dat"
       path: data/README.md
