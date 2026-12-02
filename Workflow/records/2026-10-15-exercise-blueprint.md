@@ -508,3 +508,9 @@ Ondřej Mottl: „celý kontrolní seznam“ may be unclear to students; tell th
 ### Human approval (revision 5)
 
 Ondřej Mottl approved the exercise on 2026-12-02 („I approve the exercise, commit and push it“).
+
+### Independent PR review and timing exception (2026-12-02)
+
+The independent review of PR #10 (two reviewer subagents, opus) found two wording problems, both corrected: the U04 expected result now says „u mnoha kuřat leží většina residuí na jedné straně nuly“ (only 6 of 50 chicks have all residuals on one side; 34 of 50 boxes do not cross zero), and „Pět kontrol“ now explains why normality is the last assumption and why influence is listed last (it is not an assumption). Revalidated: clean-session source OK, 38 of 38 harness checks pass.
+
+Timing exception, accepted by Ondřej Mottl on 2026-12-02 („As recommended“): the core route is estimated at about 100–105 minutes of direct work for novices, above the 85–95 minute target of `exercises.md` but within the 120-minute practical. It stays as it is for the first run; checkpoint: start U05 by about minute 80. After the practical on 2026-12-07, compare with the real timing and, if it is confirmed, move part of U05 (the prediction interval) or the third U03 candidate to „Úlohy navíc“.

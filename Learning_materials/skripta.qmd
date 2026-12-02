@@ -300,8 +300,8 @@ Než na tuto otázku odpovíme, musíme se naučit popisovat **tvar**: tvar `r r
 
 Po prostudování lekce budete umět:
 
-- po každém `r render_glossary_term("linearni-model", display = "lineárním modelu")` zkontrolovat, zda splňuje své předpoklady (tvar vztahu, nezávislost pozorování, stejný rozptyl a přibližně normální tvar `r render_glossary_term("residuum", display = "residuí")`), a posoudit, co jejich porušení znamená pro závěr;
-- popsat tvar `r render_glossary_term("rozdeleni", display = "rozdělení")` proměnné nebo `r render_glossary_term("residuum", display = "residuí")` pomocí `r render_glossary_term("histogram", display = "histogramu")` a `r render_glossary_term("qq-graf", display = "Q–Q grafu")` a posoudit, zda je tento tvar pro `r render_glossary_term("linearni-model", display = "lineární model")` podstatný;
+- po každém `r render_glossary_term("linearni-model", display = "lineárním modelu")` zkontrolovat, zda splňuje své předpoklady (tvar vztahu, nezávislost `r render_glossary_term("pozorovani", display = "pozorování")`, stejný `r render_glossary_term("rozptyl", display = "rozptyl")` a přibližně normální tvar `r render_glossary_term("residuum", display = "residuí")`), a posoudit, co jejich porušení znamená pro závěr;
+- popsat tvar `r render_glossary_term("rozdeleni", display = "rozdělení")` proměnné nebo residuí pomocí `r render_glossary_term("histogram", display = "histogramu")` a `r render_glossary_term("qq-graf", display = "Q–Q grafu")` a posoudit, zda je tento tvar pro lineární model podstatný;
 - rozlišit `r render_glossary_term("transformace", display = "transformace")`, které mění jen polohu a měřítko hodnot (změna jednotek, `r render_glossary_term("centrovani", display = "centrování")`, `r render_glossary_term("z-skore", display = "z-skóre")`), od transformací, které mění tvar (`r render_glossary_term("logaritmus", display = "logaritmus")`, odmocnina);
 - rozpoznat `r render_glossary_term("nelinearita", display = "zakřivený vztah")` v datech a navrhnout jednoduché řešení;
 - porovnat několik biologicky smysluplných tvarů vztahu jako `r render_glossary_term("kandidatni-model", display = "kandidátní modely")`;
@@ -569,7 +569,7 @@ pocet_simulovanych_hodnot <- 300
 pocet_hodnot_velkeho_souboru <- 3000
 ```
 
-Abychom tvary viděli čistě, připravili jsme pět **simulovaných** souborů. Tři mají po `r pocet_simulovanych_hodnot` hodnotách a dva po `r format_value_cz(pocet_hodnot_velkeho_souboru, digits = 0, big_mark = TRUE)`, aby se jejich tvar dal dobře rozeznat. Nejde o skutečná měření; každý soubor jsme vytvořili tak, aby měl jeden typický tvar.
+Abychom tvary viděli čistě, připravili jsme pět **`r render_glossary_term("simulace", display = "simulovaných")`** souborů. Tři mají po `r pocet_simulovanych_hodnot` hodnotách a dva po `r format_value_cz(pocet_hodnot_velkeho_souboru, digits = 0, big_mark = TRUE)`, aby se jejich tvar dal dobře rozeznat. Nejde o skutečná měření; každý soubor jsme vytvořili tak, aby měl jeden typický tvar.
 
 ```{r}
 #| label: simulovat-galerii-tvaru
@@ -1159,7 +1159,7 @@ Dlouhý chvost vpravo se v Q–Q grafu projeví tak, že se body vpravo nahoře 
 
 ::: {.box-rule title="Jak číst odchylky v Q–Q grafu"}
 - **Souměrné, přibližně normální:** body leží blízko přímky, jen na krajích mírně kolísají.
-- **Pravostranně šikmé:** body vpravo nahoře se zvedají nad přímku a celý graf se prohne do oblouku. Největší hodnoty jsou mnohem větší, než by normální rozdělení čekalo.
+- **`r render_glossary_term("sikmost", display = "Pravostranně šikmé")`:** body vpravo nahoře se zvedají nad přímku a celý graf se prohne do oblouku. Největší hodnoty jsou mnohem větší, než by normální rozdělení čekalo.
 - **Levostranně šikmé:** zrcadlový obraz; body vlevo dole klesají pod přímku.
 - **`r render_glossary_term("chvosty-rozdeleni", display = "Těžké chvosty")`:** body na obou koncích se od přímky odklánějí opačnými směry, levý dolů a pravý nahoru, takže graf připomíná natažené písmeno S.
 - **Dva vrcholy:** body tvoří schod, protože mezi dvěma skupinami je méně hodnot, než by normální rozdělení čekalo.
@@ -1543,11 +1543,11 @@ Který z deseti grafů se od ostatních liší? Zapište si jeho číslo a to, p
 ::: {.box-result title="Možná odpověď" collapse="true"}
 Skutečná residua ostrovů jsou v panelu `r pozice_skutecnych_primka`. Prozradí je menší ostrovy: všech `r pocet_mensich_ostrovu` ostrovů z menší poloviny podle plochy má záporné residuum a leží těsně pod nulou, zatímco několik ostrovů leží vysoko nad ní. V simulovaných grafech jsou residua menších ostrovů rozložena nad i pod nulou podobně daleko.
 
-Všimněte si i toho, co mají všechny panely společné: body jsou nahuštěné vlevo a jeden bod, Isabela, leží daleko vpravo. Tak se v odhadnutých hodnotách projevuje šikmá plocha ostrovů. Nahuštění vlevo tedy samo o sobě předpoklad neporušuje; objevilo by se i u přímky, která vztah vystihuje. Varováním je až vzor, který se v simulacích neobjevuje.
+Všimněte si i toho, co mají všechny panely společné: body jsou nahuštěné vlevo a jeden bod, Isabela, leží daleko vpravo. Tak se v odhadnutých hodnotách projevuje `r render_glossary_term("sikmost", display = "šikmá")` plocha ostrovů. Nahuštění vlevo tedy samo o sobě předpoklad neporušuje; objevilo by se i u přímky, která vztah vystihuje. Varováním je až vzor, který se v simulacích neobjevuje.
 :::
 
 ::: {.box-data collapse="true" title="Doplňující: jak jsme simulované grafy vytvořili"}
-Hledání skutečného grafu mezi grafy simulovaných dat navrhli statistici jako obdobu testu ([Buja a kol. 2009](https://doi.org/10.1098/rsta.2009.0120)). Kdyby se skutečná residua od simulovaných ničím nelišila, vybrali bychom je jen náhodou, s pravděpodobností 1 ku 10, tedy 0,1. S dvaceti grafy by tato pravděpodobnost byla 0,05, stejně jako obvyklá hladina významnosti; pro přehlednost jich ukazujeme deset.
+Hledání skutečného grafu mezi grafy simulovaných dat navrhli statistici jako obdobu testu ([Buja a kol. 2009](https://doi.org/10.1098/rsta.2009.0120)). Kdyby se skutečná residua od simulovaných ničím nelišila, vybrali bychom je jen náhodou, s pravděpodobností 1 ku 10, tedy 0,1. S dvaceti grafy by tato pravděpodobnost byla 0,05, stejně jako obvyklá `r render_glossary_term("hladina-vyznamnosti", display = "hladina významnosti")`; pro přehlednost jich ukazujeme deset.
 
 Funkce `simulate()` vytvoří z odhadnutého modelu nová data: ke každé odhadnuté hodnotě přičte náhodnou odchylku z normálního rozdělení se směrodatnou odchylkou rovnou residuální směrodatné odchylce modelu. Každý simulovaný soubor pak proložíme stejnou přímkou. Deset panelů jsme nakreslili balíčkem ggplot2.
 
@@ -1632,7 +1632,7 @@ Najděte v obou grafech alespoň dva vzory, které by u dobře padnoucího model
 :::
 
 ::: {.box-result title="Možná odpověď" collapse="true"}
-V grafu residuí podle odhadnutých hodnot netvoří body vodorovný pás kolem nuly. Většina ostrovů je nahuštěná vlevo, kde má přímka malé odhadnuté hodnoty; to samo o sobě nevadí, jak ukázaly simulace. **`r render_glossary_term("rozptyl", display = "Rozptyl")` residuí se ale směrem doprava zvětšuje** (`r render_glossary_term("heteroskedasticita", display = "heteroskedasticita")`). Histogram residuí má dlouhý chvost vpravo a Q–Q graf se vpravo prudce zvedá: několik kladných residuí je mnohem větších, než by normální rozdělení čekalo. Residua přímky jsou tedy pravostranně `r render_glossary_term("sikmost", display = "šikmá")`, nemají přibližně normální tvar a jejich rozptyl není konstantní.
+V grafu residuí podle odhadnutých hodnot netvoří body vodorovný pás kolem nuly. Většina ostrovů je nahuštěná vlevo, kde má přímka malé odhadnuté hodnoty; to samo o sobě nevadí, jak ukázaly simulace. **`r render_glossary_term("rozptyl", display = "Rozptyl")` residuí se ale směrem doprava zvětšuje** (`r render_glossary_term("heteroskedasticita", display = "heteroskedasticita")`). Histogram residuí má dlouhý chvost vpravo a Q–Q graf se vpravo prudce zvedá: několik kladných residuí je mnohem větších, než by normální rozdělení čekalo. Residua přímky jsou tedy pravostranně šikmá, nemají přibližně normální tvar a jejich rozptyl není konstantní.
 :::
 
 **Problém se netýká jen tvaru `r render_glossary_term("rozdeleni", display = "rozdělení")`, ale i tvaru vztahu: přímka nesleduje, jak se počet druhů s plochou opravdu mění.**
@@ -1898,7 +1898,7 @@ Všech pět kontrol děláme po každém modelu. Problémy, které odhalí, ale 
 
 První dva předpoklady a nezávislost z grafů residuí nepoznáme; rozhoduje o nich otázka a to, jak data vznikla. Normalita residuí stojí na konci pořadí: pro odhad `r render_glossary_term("sklon", display = "sklonu")` a `r render_glossary_term("intercept", display = "interceptu")` má nejmenší význam, větší pro `r render_glossary_term("predikce", display = "predikci")` hodnot jednotlivých nových pozorování.
 
-Kontrolu normality ale nevynecháváme: dlouhý chvost residuí často prozradí jiný problém. U přímky ostrovů šla šikmá residua ruku v ruce s obloukem a s vlivem jediného ostrova. Kontrola 4 v seznamu chybí, protože vlivné pozorování není předpoklad modelu.
+Kontrolu normality ale nevynecháváme: dlouhý chvost residuí často prozradí jiný problém. U přímky ostrovů šla `r render_glossary_term("sikmost", display = "šikmá")` residua ruku v ruce s obloukem a s vlivem jediného ostrova. Kontrola 4 v seznamu chybí, protože vlivné pozorování není předpoklad modelu.
 :::
 
 Jak si v těchto kontrolách vedly modely, se kterými jsme v kurzu pracovali? U pěti z nich máme data po ruce: jsou součástí R nebo materiálů této lekce. Značíme je římskými číslicemi I až V, aby se nepletly s kontrolami 1 až 5. Modely jsme odhadli znovu se stejnými daty a proměnnými jako tehdy; kód najdete v rozbalovacím rámečku na konci tohoto oddílu. U každého modelu vidíte stejné tři grafy, jaké jsme výše kreslili pro přímku ostrovů: graf residuí podle odhadnutých hodnot (oranžová křivka v něm jen vyhlazuje průběh bodů), Q–Q graf residuí a Cookovu vzdálenost každého pozorování s přerušovanou orientační hranicí 4/n.
@@ -3211,7 +3211,7 @@ pocet_odlehlych_log <-
 ```
 
 ::: {.box-data collapse="true" title="Doplňující: odlehlí savci z první lekce"}
-V první lekci krabicový graf tělesné hmotnosti `r length(vec_hmotnost_savcu)` druhů savců označil `r pocet_odlehlych_kg` druhů jako možná `r render_glossary_term("odlehla-pozorovani", display = "odlehlá pozorování")`. Hranice jsme tehdy počítali v kilogramech a logaritmickou osu jsme použili jen pro čitelnost. Co se stane, když hranice spočítáme až po logaritmování?
+V první lekci `r render_glossary_term("boxplot", display = "krabicový graf")` tělesné hmotnosti `r length(vec_hmotnost_savcu)` druhů savců označil `r pocet_odlehlych_kg` druhů jako možná `r render_glossary_term("odlehla-pozorovani", display = "odlehlá pozorování")`. Hranice jsme tehdy počítali v kilogramech a logaritmickou osu jsme použili jen pro čitelnost. Co se stane, když hranice spočítáme až po logaritmování?
 
 ```{r}
 #| label: savci-krabicovy-graf-log
@@ -3742,7 +3742,7 @@ Jako kontrolu, nikoli jako dalšího kandidáta, se můžeme ještě zeptat, zda
 
 `r render_glossary_term("mocninny-vztah", display = "Mocninný vztah")` C dává biologický smysl a mezi modely pro logaritmus počtu druhů má nejnižší AIC. Podrobně zkontrolujeme `r render_glossary_term("residuum", display = "residua")` modelu C stejnými nástroji jako u přímky.
 
-Stejné hledání jako u přímky zkusíme s `r render_glossary_term("qq-graf", display = "Q–Q grafy")`. Jeden z deseti grafů patří skutečným residuím modelu C, zbylých 9 residuím stejného modelu odhadnutého na datech simulovaných z modelu C.
+Stejné hledání jako u přímky zkusíme s `r render_glossary_term("qq-graf", display = "Q–Q grafy")`. Jeden z deseti grafů patří skutečným residuím modelu C, zbylých 9 residuím stejného modelu odhadnutého na datech `r render_glossary_term("simulace", display = "simulovaných")` z modelu C.
 
 ```{r}
 #| label: simulovat-sestavu-mocninneho-vztahu
@@ -3884,7 +3884,7 @@ Který z deseti Q–Q grafů patří skutečným ostrovům? Jak moc jste si svou
 ::: {.box-result title="Možná odpověď" collapse="true"}
 Skutečná residua modelu C jsou v panelu `r pozice_skutecnych_mocninny`. Pokud jste je nenašli, je to pro model C dobrá zpráva: skutečná residua nelze od simulovaných odlišit pohledem, což je v souladu s tím, že model předpoklady splňuje. Pokud ano, mohla to být i náhoda; ta vychází na 1 ku 10.
 
-Simulované Q–Q grafy se přitom mezi sebou liší, ačkoli všechny vznikly z normálního rozdělení: u `r pocet_ostrovu` ostrovů body na koncích přirozeně odbočují od přímky. `r render_glossary_term("shapiro-wilkuv-test", display = "Shapiro–Wilkův test")` vrátil p < 0,05 u `r pocet_simulaci_p_pod` z 9 simulovaných souborů. Při hladině významnosti 0,05 to nepřekvapí: test „odhalí“ odchylku zhruba u jednoho souboru z dvaceti, i když žádná není. Proto hledáme soustavný vzor, který se v simulacích neobjevuje, a výsledek testu čteme s ohledem na počet pozorování.
+Simulované Q–Q grafy se přitom mezi sebou liší, ačkoli všechny vznikly z `r render_glossary_term("normalni-rozdeleni", display = "normálního rozdělení")`: u `r pocet_ostrovu` ostrovů body na koncích přirozeně odbočují od přímky. `r render_glossary_term("shapiro-wilkuv-test", display = "Shapiro–Wilkův test")` vrátil p < 0,05 u `r pocet_simulaci_p_pod` z 9 simulovaných souborů. Při `r render_glossary_term("hladina-vyznamnosti", display = "hladině významnosti")` 0,05 to nepřekvapí: test „odhalí“ odchylku zhruba u jednoho souboru z dvaceti, i když žádná není. Proto hledáme soustavný vzor, který se v simulacích neobjevuje, a výsledek testu čteme s ohledem na počet pozorování.
 :::
 
 ::: {.box-data collapse="true" title="Doplňující: kód pro Q–Q grafy modelu C"}
@@ -4246,10 +4246,10 @@ Ve všech řádcích je $\hat{\beta}_1$ odhad sklonu, tedy druhý řádek tabulk
 ## Jak rychle roste počet druhů s plochou ostrova?
 
 ::: {.box-result title="Odpověď na hlavní otázku"}
-Počet druhů rostlin na Galapágách roste s plochou ostrova podle mocninného vztahu s exponentem asi `r format_value_cz(exponent, digits = 2)` (95% `r render_glossary_term("interval-spolehlivosti", display = "interval spolehlivosti")` `r format_value_cz(exponent_dolni, digits = 2)` až `r format_value_cz(exponent_horni, digits = 2)`). Dvojnásobná plocha znamená typicky asi `r format_value_cz(nasobek_druhu, digits = 2)`krát více druhů a desetinásobná plocha asi `r format_value_cz(nasobek_druhu_desetkrat, digits = 2)`krát více. **Počet druhů tedy roste s plochou, ale mnohem pomaleji než plocha samotná.**
+Počet druhů rostlin na Galapágách roste s plochou ostrova podle `r render_glossary_term("mocninny-vztah", display = "mocninného vztahu")` s exponentem asi `r format_value_cz(exponent, digits = 2)` (95% `r render_glossary_term("interval-spolehlivosti", display = "interval spolehlivosti")` `r format_value_cz(exponent_dolni, digits = 2)` až `r format_value_cz(exponent_horni, digits = 2)`). Dvojnásobná plocha znamená typicky asi `r format_value_cz(nasobek_druhu, digits = 2)`krát více druhů a desetinásobná plocha asi `r format_value_cz(nasobek_druhu_desetkrat, digits = 2)`krát více. **Počet druhů tedy roste s plochou, ale mnohem pomaleji než plocha samotná.**
 :::
 
-Odpověď shrneme v grafu. Křivka je `r render_glossary_term("mocninny-vztah", display = "mocninný vztah")` převedený funkcí `exp()` zpět na počet druhů a pás kolem ní je jeho 95% `r render_glossary_term("pas-spolehlivosti", display = "pás spolehlivosti")`. Spočítali jsme jej funkcí `predict()` s argumentem `interval = "confidence"` na logaritmické škále a mezní hodnoty jsme převedli funkcí `exp()`.
+Odpověď shrneme v grafu. Křivka je mocninný vztah převedený funkcí `exp()` zpět na počet druhů a pás kolem ní je jeho 95% `r render_glossary_term("pas-spolehlivosti", display = "pás spolehlivosti")`. Spočítali jsme jej funkcí `predict()` s argumentem `interval = "confidence"` na logaritmické škále a mezní hodnoty jsme převedli funkcí `exp()`.
 
 ```{r}
 #| label: pas-spolehlivosti-mocninneho-vztahu
@@ -4525,7 +4525,7 @@ Kvadratický model by měl AIC ještě o něco nižší (`r format_value_cz(vec_
 Postup z této lekce lze použít i na jiná data:
 
 1. Položte biologickou otázku a prohlédněte data, včetně tvaru `r render_glossary_term("rozdeleni", display = "rozdělení")` hlavních proměnných.
-2. Odhadněte nejjednodušší rozumný model a projděte pět kontrol z oddílu o modelech z předchozích lekcí: `r render_glossary_term("residuum", display = "residua")` podle `r render_glossary_term("odhadnuta-hodnota", display = "odhadnutých hodnot")` (tvar vztahu a rozptyl), `r render_glossary_term("qq-graf", display = "Q–Q graf")`, vliv jednotlivých `r render_glossary_term("pozorovani", display = "pozorování")` a nezávislost podle uspořádání studie. Test normality čtěte až po grafech a s ohledem na počet pozorování.
+2. Odhadněte nejjednodušší rozumný model a projděte pět kontrol z oddílu o modelech z předchozích lekcí: `r render_glossary_term("residuum", display = "residua")` podle `r render_glossary_term("odhadnuta-hodnota", display = "odhadnutých hodnot")` (tvar vztahu a rozptyl), `r render_glossary_term("qq-graf", display = "Q–Q graf")`, vliv jednotlivých `r render_glossary_term("pozorovani", display = "pozorování")` a nezávislost podle uspořádání studie. `r render_glossary_term("shapiro-wilkuv-test", display = "Test normality")` čtěte až po grafech a s ohledem na počet pozorování.
 3. Pokud residua ukazují systematický vzor, zeptejte se, jaký tvar vztahu plyne z biologie: stejný přírůstek, stejný násobek, zpomalující růst, nebo optimum?
 4. Převeďte biologická tvrzení na malou sadu `r render_glossary_term("kandidatni-model", display = "kandidátních")` formulí s `log()` nebo `I(x^2)`.
 5. Porovnejte kandidáty na původní škále v grafu, pomocí residuí a pomocí `r render_glossary_term("aic", display = "AIC")`, ale AIC jen mezi modely se stejnou `r render_glossary_term("odezva", display = "odezvou")`.
@@ -4541,10 +4541,10 @@ Všech `r pocet_ostrovu` ostrovů leží v jednom souostroví. Sousední ostrovy
 
 # Shrnutí {.unnumbered}
 
-- Tvar `r render_glossary_term("rozdeleni", display = "rozdělení")` popisujeme slovy (souměrné, pravostranně a levostranně šikmé, `r render_glossary_term("chvosty-rozdeleni", display = "těžké chvosty")`, dva vrcholy, omezené hodnoty), `r render_glossary_term("histogram", display = "histogramem")` a `r render_glossary_term("qq-graf", display = "Q–Q grafem")`.
+- Tvar `r render_glossary_term("rozdeleni", display = "rozdělení")` popisujeme slovy (souměrné, `r render_glossary_term("sikmost", display = "pravostranně a levostranně šikmé")`, `r render_glossary_term("chvosty-rozdeleni", display = "těžké chvosty")`, dva vrcholy, omezené hodnoty), `r render_glossary_term("histogram", display = "histogramem")` a `r render_glossary_term("qq-graf", display = "Q–Q grafem")`.
 - Mnoho biologických veličin je pravostranně šikmých, protože jsou zdola omezené nulou nebo vznikají násobením.
 - `r render_glossary_term("linearni-model", display = "Lineární model")` předpokládá přibližně `r render_glossary_term("normalni-rozdeleni", display = "normální rozdělení")` **`r render_glossary_term("residuum", display = "residuí")`**, nikoli `r render_glossary_term("odezva", display = "odezvy")` nebo `r render_glossary_term("prediktor", display = "prediktorů")`. Test normality residuí doplňuje Q–Q graf a jeho výsledek závisí na počtu `r render_glossary_term("pozorovani", display = "pozorování")`.
-- Změna jednotek, `r render_glossary_term("centrovani", display = "centrování")` a `r render_glossary_term("z-skore", display = "z-skóre")` mění jen polohu a měřítko; tvar rozdělení zachovají. Logaritmus a odmocnina mění tvar.
+- Změna jednotek, `r render_glossary_term("centrovani", display = "centrování")` a `r render_glossary_term("z-skore", display = "z-skóre")` mění jen polohu a měřítko; tvar rozdělení zachovají. `r render_glossary_term("logaritmus", display = "Logaritmus")` a odmocnina mění tvar.
 - Logaritmus převádí stejné násobky na stejné kroky, a proto umí z `r render_glossary_term("mocninny-vztah", display = "mocninného vztahu")` udělat přímku.
 - Kandidátní tvary vztahu odvozujeme z biologie a porovnáváme grafem, residui a `r render_glossary_term("aic", display = "AIC")`, ale AIC jen mezi modely se stejnou odezvou.
 - Po `r render_glossary_term("transformace", display = "transformaci")` se mění význam koeficientů: `r render_glossary_term("sklon", display = "sklon")` mocninného vztahu udává, kolikrát se změní odezva při zdvojnásobení prediktoru.

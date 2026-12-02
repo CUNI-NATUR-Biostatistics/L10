@@ -26,13 +26,13 @@ Soubor `old_faithful_2024.csv` je nezměněná kopie výukové tabulky z lekce L
 
 Podmínky užití archivu GeyserTimes nebyly ověřeny (stejná výhrada jako v lekci L04). Před dalším veřejným vydáním je ověřte. Převzatá data se neřídí licencí původního výukového textu v kořenovém `LICENSE.md`.
 
-SHA-256 souboru `old_faithful_2024.csv`: `6ed35a5adbe56e575a48baee84bc4d939be5339765751f81e174e7d007a0f9f3`.
+SHA-256 souboru `old_faithful_2024.csv`: `abb9bd02167baba7c75e1679a946900a3438b1a551ca3a4cc5b45f3fd83a2450`.
 
 ### Tučňáci z Palmerova souostroví (lekce L06)
 
 Soubor `palmer_penguins.csv` je nezměněná kopie výukové tabulky z lekce L06: všech 344 tučňáků z tabulky `penguins` balíčku [`palmerpenguins` 0.1.1](https://allisonhorst.github.io/palmerpenguins/) s českými názvy osmi proměnných (u dvou tučňáků chybí hmotnost). Data jsou podle dokumentace balíčku dostupná pod licencí CC0; přidruženou studii a citaci uvádí <https://doi.org/10.5281/zenodo.3960218>. Reprodukovatelnou přípravu obsahuje skript `R/prepare_penguin_data.R` v repozitáři L06.
 
-SHA-256 souboru `palmer_penguins.csv`: `1b70d6eabdcefe166cc0357734fb7c1b1cc1cb9682c0dd16e97f2693bc849fdf`.
+SHA-256 souboru `palmer_penguins.csv`: `051995a0465e8bf9ee339db1775451cbde5966b44bc6a6895fae11a615f60741`.
 
 ### Data, která jsou součástí R
 

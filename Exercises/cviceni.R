@@ -168,6 +168,10 @@ data_tucnaci <-
 # - vliv: Cookova vzdálenost. Několik hodnot těsně nad čarou 4/n je
 #   běžné; varováním je hodnota mnohonásobně vyšší než ostatní. Vlivné
 #   pozorování není samo o sobě chybou a nevyřazujeme ho.
+# Normalita residuí stojí mezi předpoklady na konci, protože pro odhad
+# sklonu a interceptu má nejmenší význam. Vliv není předpoklad modelu:
+# je to samostatná kontrola, aby závěr nestál na jediném pozorování,
+# a proto je v seznamu poslední.
 
 #--------------------------------------------------#
 ## Čtyři kontrolní grafy -----
@@ -501,8 +505,8 @@ data_kurata <-
 # mírné prohnutí. Q–Q graf má dlouhé chvosty, p < 0,001. Nad čarou 4/n
 # leží 49 vážení, ale při 578 pozorováních je čára velmi nízko (asi
 # 0,007) a žádné vážení nevyčnívá (největší Cookova vzdálenost asi 0,05).
-# V krabicovém grafu většina krabic neprotíná nulu: residua mnoha kuřat
-# leží celá nad nulou nebo celá pod ní. Verdikty: tvar sporné,
+# V krabicovém grafu většina krabic neprotíná nulu: u mnoha kuřat leží
+# většina residuí na jedné straně nuly. Verdikty: tvar sporné,
 # nezávislost porušeno, rozptyl porušeno, normalita porušeno, vliv
 # splněno.
 #
