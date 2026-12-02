@@ -12,6 +12,29 @@ Na tato převzatá data se nevztahuje licence původního výukového obsahu v k
 
 ## Stromy z předchozí lekce
 
-Soubor `allometrie_stromu.csv` je nezměněná kopie výukové tabulky z lekce L09 (63 jehličnanů; průměr kmene, výška stromu a druh). V této lekci slouží jen k připomenutí grafu residuí z předchozí lekce. Data pocházejí z datasetu `allometry` v balíčku [`lgrdata` 0.1.1](https://cran.r-project.org/package=lgrdata); měření jsou připisována Johnu Marshallovi z University of Idaho a jsou zveřejněna pod licencí [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Reprodukovatelnou přípravu obsahuje skript `R/prepare_allometry_data.R` v repozitáři L09.
+Soubor `allometrie_stromu.csv` je nezměněná kopie výukové tabulky z lekce L09 (63 jehličnanů; průměr kmene, výška stromu a druh). V této lekci slouží k připomenutí grafu residuí z předchozí lekce, ke kontrole předpokladů modelů z dřívějších lekcí a k návratu ke stromům na konci lekce. Data pocházejí z datasetu `allometry` v balíčku [`lgrdata` 0.1.1](https://cran.r-project.org/package=lgrdata); měření jsou připisována Johnu Marshallovi z University of Idaho a jsou zveřejněna pod licencí [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Reprodukovatelnou přípravu obsahuje skript `R/prepare_allometry_data.R` v repozitáři L09.
 
 SHA-256 souboru `allometrie_stromu.csv`: `62b9f39eabfe8622a97a8791ee3e5c85c2d0f81c65ea85ca5be3b87a68477043`.
+
+## Modely z dřívějších lekcí
+
+Kapitola „Splňovaly modely z předchozích lekcí předpoklady lineárního modelu?“ znovu odhaduje pět modelů z dřívějších lekcí se stejnými daty a proměnnými jako tehdy. Dvě tabulky jsou nezměněné kopie výukových souborů dřívějších lekcí; zbylá data jsou součástí R.
+
+### Erupce gejzíru Old Faithful (lekce L04)
+
+Soubor `old_faithful_2024.csv` je nezměněná kopie výukové tabulky z lekce L04: 117 erupcí gejzíru Old Faithful z června, července a srpna 2024, jeden řádek na erupci (identifikátor erupce, gejzír, datum, čas, čekání do následující erupce v minutách, záznam webkamerou a délka erupce v sekundách). Pozorování zaznamenali dobrovolníci v databázi [GeyserTimes](https://geysertimes.org/); zdrojem je archiv <https://geysertimes.org/archive/geysers/Old_Faithful_eruptions.tsv.gz>. Postup přípravy (výběr erupcí, výpočet čekání a odstranění tří erupcí) popisuje soubor `data/README.md` v repozitáři L04 a rozbalovací blok „Doplňující: jak vznikl soubor old_faithful_2024.csv“ ve výukových materiálech lekce L04.
+
+Podmínky užití archivu GeyserTimes nebyly ověřeny (stejná výhrada jako v lekci L04). Před dalším veřejným vydáním je ověřte. Převzatá data se neřídí licencí původního výukového textu v kořenovém `LICENSE.md`.
+
+SHA-256 souboru `old_faithful_2024.csv`: `6ed35a5adbe56e575a48baee84bc4d939be5339765751f81e174e7d007a0f9f3`.
+
+### Tučňáci z Palmerova souostroví (lekce L06)
+
+Soubor `palmer_penguins.csv` je nezměněná kopie výukové tabulky z lekce L06: všech 344 tučňáků z tabulky `penguins` balíčku [`palmerpenguins` 0.1.1](https://allisonhorst.github.io/palmerpenguins/) s českými názvy osmi proměnných (u dvou tučňáků chybí hmotnost). Data jsou podle dokumentace balíčku dostupná pod licencí CC0; přidruženou studii a citaci uvádí <https://doi.org/10.5281/zenodo.3960218>. Reprodukovatelnou přípravu obsahuje skript `R/prepare_penguin_data.R` v repozitáři L06.
+
+SHA-256 souboru `palmer_penguins.csv`: `1b70d6eabdcefe166cc0357734fb7c1b1cc1cb9682c0dd16e97f2693bc849fdf`.
+
+### Data, která jsou součástí R
+
+- Kosatce (lekce L03): tabulka `iris` z balíčku `datasets`, který je součástí základní instalace R; sloupce `Petal.Width` a `Petal.Length` dostanou stejné české názvy jako v lekci L03.
+- Krabi (lekce L08): tabulka `crabs` z balíčku `MASS`, který se instaluje spolu s R; stejně jako v lekci L08 používáme 100 krabů modré formy.
