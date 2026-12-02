@@ -32,6 +32,10 @@ knitr::opts_chunk$set(
 here::i_am("Presentation/presentation.qmd")
 
 source(here::here("R", "set_r_theme.R"))
+
+# Areas that a plot leaves empty (cowplot gaps, label cells) take the slide
+#   colour instead of white
+knitr::opts_chunk$set(dev.args = list(bg = biostat_background_color))
 source(here::here("R", "Functions", "format_cz.R"))
 
 path_materials <- "Presentation/Materials"
@@ -169,18 +173,18 @@ Na větších ostrovech roste [více druhů]{.text-hgl-graphite} rostlin. Ale [k
 ::: columns
 ::: {.column width="48%"}
 ::: {.card-question}
-**A** · asi 1,5krát
+**A)** asi 1,5krát
 :::
 ::: {.card-question}
-**C** · asi 5krát
+**C)** asi 5krát
 :::
 :::
 ::: {.column width="48%"}
 ::: {.card-question}
-**B** · asi 2,5krát
+**B)** asi 2,5krát
 :::
 ::: {.card-question}
-**D** · 10krát
+**D)** 10krát
 :::
 :::
 :::
@@ -203,6 +207,7 @@ Hlasování rukou. Ať si každý svou volbu zapamatuje; odpověď přinesou dat
 Po lekci dokážete:
 
 ::: incremental
+- po každém lineárním modelu zkontrolovat jeho [předpoklady]{.text-hgl-orange} (tvar vztahu, nezávislost, stejný rozptyl, normální residua) a posoudit, co jejich porušení znamená pro závěr;
 - popsat [tvar rozdělení]{.text-hgl-orange} proměnné nebo residuí z histogramu a Q–Q grafu a posoudit, zda je pro lineární model podstatný;
 - rozlišit transformace, které mění [jen polohu a měřítko]{.text-hgl-graphite} (jednotky, centrování, z-skóre), od těch, které [mění tvar]{.text-hgl-orange} (logaritmus, odmocnina);
 - rozpoznat [zakřivený vztah]{.text-hgl-orange} v datech a navrhnout jednoduché řešení;
@@ -246,7 +251,7 @@ Botanici druhy spočítali na ostrovech [od skalek po obří sopky]{.text-hgl-gr
 
 ::::
 
-[Data: M. P. Johnson & P. H. Raven (1973), *Science* 179: 893–895 · balíček `faraway` 1.0.9 (`galamiss`) · GPL]{.footer}
+[Data: Johnson & Raven (1973), *Science* 179: 893–895; `faraway::galamiss`, GPL]{.footer}
 
 ::: {.notes}
 Ilustrace jen ukotvuje jednotku pozorování (jeden ostrov) a dvě hlavní proměnné: plochu a počet druhů. O tom, jak rychle počet druhů roste, nic neříká.
@@ -302,7 +307,7 @@ Které hodnoty by nám mohly dělat potíže?
 :::
 
 ::: {.notes}
-`str()` je ve skriptech; zde jen chybějící hodnoty a rozsah plochy. Nuly si studenti mají zapamatovat: vrátí se u logaritmu. Největší ostrov je asi půl milionukrát větší než nejmenší.
+`str()` je ve skriptech; zde jen chybějící hodnoty a rozsah plochy. Nuly ukázat jen jako skutečné hodnoty (ne chyby); proč na nich záleží, zatím neříkat, vrátí se u logaritmu. Největší ostrov je asi `r format_cz(plocha_max / plocha_min, 0)`krát větší než nejmenší.
 :::
 
 ## Jak vypadají počty druhů a plochy ostrovů?
@@ -392,10 +397,10 @@ cowplot::plot_grid(
 
 ::: {.columns .text-size-smaller}
 ::: {.column width="50%"}
-Druhy: [průměr `r format_cz(prumer_druhu, 1)`]{.text-hgl-orange} · [medián `r format_cz(median_druhu, 0)`]{.text-hgl-graphite}
+Druhy: [průměr `r format_cz(prumer_druhu, 1)`]{.text-hgl-orange}; [medián `r format_cz(median_druhu, 0)`]{.text-hgl-graphite}
 :::
 ::: {.column width="50%"}
-Plocha (km²): [průměr `r format_cz(prumer_plochy, 1)`]{.text-hgl-orange} · [medián `r format_cz(median_plochy, 2)`]{.text-hgl-graphite}
+Plocha (km²): [průměr `r format_cz(prumer_plochy, 1)`]{.text-hgl-orange}; [medián `r format_cz(median_plochy, 2)`]{.text-hgl-graphite}
 :::
 :::
 
@@ -413,30 +418,50 @@ Callback L01: u hmotnosti savců jsme tehdy říkali „výrazně asymetrická�
 #| label: simulovat-galerii-tvaru
 #| include: false
 pocet_simulovanych_hodnot <- 300
+pocet_hodnot_velkeho_souboru <- 3000
 
 set.seed(seed_kurz)
 
+vec_dva_vrcholy <-
+  c(
+    stats::rnorm(n = pocet_simulovanych_hodnot / 2, mean = 40, sd = 5),
+    stats::rnorm(n = pocet_simulovanych_hodnot / 2, mean = 70, sd = 5)
+  )
+
+vec_pravostranne_sikme <-
+  stats::rlnorm(n = pocet_simulovanych_hodnot, meanlog = 3, sdlog = 0.6)
+
+# The draws of the earlier symmetric and heavy-tailed sets are kept, so the
+#   left-skewed set below keeps exactly the same simulated values
+invisible(stats::rnorm(n = pocet_simulovanych_hodnot))
+invisible(stats::rt(n = pocet_simulovanych_hodnot, df = 3))
+
+vec_levostranne_sikme <-
+  100 - stats::rlnorm(n = pocet_simulovanych_hodnot, meanlog = 3, sdlog = 0.6)
+
+# A large sample makes the bell unmistakable; t with 3 df on the same axis
+#   gives a narrower peak with values reaching further out (as in the skripta)
+vec_soumerne <-
+  stats::rnorm(n = pocet_hodnot_velkeho_souboru, mean = 50, sd = 10)
+
+vec_tezke_chvosty <-
+  50 + 5 * stats::rt(n = pocet_hodnot_velkeho_souboru, df = 3)
+
 data_galerie_tvaru <-
   tibble::tibble(
-    tvar = rep(
-      x = c(
-        "dva vrcholy",
-        "pravostranně šikmé",
-        "souměrné",
-        "těžké chvosty",
-        "levostranně šikmé"
-      ),
-      each = pocet_simulovanych_hodnot
+    tvar = c(
+      rep(x = "dva vrcholy", times = pocet_simulovanych_hodnot),
+      rep(x = "pravostranně šikmé", times = pocet_simulovanych_hodnot),
+      rep(x = "souměrné", times = pocet_hodnot_velkeho_souboru),
+      rep(x = "těžké chvosty", times = pocet_hodnot_velkeho_souboru),
+      rep(x = "levostranně šikmé", times = pocet_simulovanych_hodnot)
     ),
     hodnota = c(
-      c(
-        stats::rnorm(n = pocet_simulovanych_hodnot / 2, mean = 40, sd = 5),
-        stats::rnorm(n = pocet_simulovanych_hodnot / 2, mean = 70, sd = 5)
-      ),
-      stats::rlnorm(n = pocet_simulovanych_hodnot, meanlog = 3, sdlog = 0.6),
-      stats::rnorm(n = pocet_simulovanych_hodnot, mean = 50, sd = 10),
-      50 + 6 * stats::rt(n = pocet_simulovanych_hodnot, df = 3),
-      100 - stats::rlnorm(n = pocet_simulovanych_hodnot, meanlog = 3, sdlog = 0.6)
+      vec_dva_vrcholy,
+      vec_pravostranne_sikme,
+      vec_soumerne,
+      vec_tezke_chvosty,
+      vec_levostranne_sikme
     )
   ) |>
   dplyr::mutate(
@@ -445,20 +470,53 @@ data_galerie_tvaru <-
       levels = as.character(1:5)
     )
   )
+
+# Panels 3 and 4 share one horizontal range so that their tails can be compared
+vec_rozsah_panelu_3_4 <- range(c(vec_soumerne, vec_tezke_chvosty))
+
+data_spolecna_osa <-
+  tibble::tibble(
+    cislo = factor(
+      x = c("3", "3", "4", "4"),
+      levels = levels(data_galerie_tvaru$cislo)
+    ),
+    hodnota = rep(x = vec_rozsah_panelu_3_4, times = 2)
+  )
+
+# The alt text says: the heavy-tailed values reach further out on both sides
+stopifnot(
+  min(vec_tezke_chvosty) < min(vec_soumerne),
+  max(vec_tezke_chvosty) > max(vec_soumerne)
+)
 ```
 
 ```{r}
 #| label: zobrazit-galerii-tvaru
 #| echo: false
 #| fig-height: 3.7
-#| fig-alt: "Pět simulovaných histogramů označených 1 až 5. Panel 1 má dva oddělené vrcholy. Panel 2 má vrchol vlevo a dlouhý chvost vpravo. Panel 3 je souměrný zvon. Panel 4 je úzký souměrný vrchol s ojedinělými vzdálenými hodnotami na obou stranách. Panel 5 má vrchol vpravo a dlouhý chvost vlevo."
+#| fig-alt: "Pět simulovaných histogramů označených 1 až 5 s čárkami pod každým histogramem, které ukazují jednotlivé hodnoty. Panel 1 má dva oddělené vrcholy. Panel 2 má vrchol vlevo a dlouhý chvost vpravo. Panel 3 je hladký souměrný zvon. Panel 4 má na stejné vodorovné ose jako panel 3 mnohem užší a vyšší vrchol; čárky pod ním ukazují ojedinělé hodnoty daleko na obou stranách, dál než u panelu 3. Panel 5 má vrchol vpravo a dlouhý chvost vlevo."
 ggplot2::ggplot(
   data = data_galerie_tvaru,
   mapping = ggplot2::aes(x = hodnota)
 ) +
   ggplot2::geom_histogram(bins = 25, fill = barva_data, colour = "white") +
+  ggplot2::geom_blank(data = data_spolecna_osa) +
+  ggplot2::geom_rug(
+    sides = "b",
+    alpha = 0.25,
+    length = grid::unit(0.06, "npc"),
+    colour = barva_reference
+  ) +
   ggplot2::facet_wrap(facets = ggplot2::vars(cislo), scales = "free", nrow = 1) +
-  ggplot2::labs(x = NULL, y = NULL, caption = popisek_simulace) +
+  ggplot2::labs(
+    x = NULL,
+    y = NULL,
+    caption = paste0(
+      popisek_simulace,
+      "; panely 3 a 4 mají stejnou vodorovnou osu, ",
+      "čárky ukazují jednotlivé hodnoty"
+    )
+  ) +
   theme_l10 +
   ggplot2::theme(
     axis.text = ggplot2::element_blank(),
@@ -466,16 +524,16 @@ ggplot2::ggplot(
   )
 ```
 
-**souměrné · pravostranně šikmé · levostranně šikmé · těžké chvosty · dva vrcholy**
+**souměrné, pravostranně šikmé, levostranně šikmé, těžké chvosty, dva vrcholy**
 
 [**Ve dvojici:** Přiřaďte každému panelu jedno slovo.]{.text-size-smaller}
 
 ::: {.fragment .text-size-tiny}
-[1 dva vrcholy]{.text-hgl-graphite} · [2 pravostranně šikmé]{.text-hgl-orange} · [3 souměrné]{.text-hgl-graphite} · [4 těžké chvosty]{.text-hgl-graphite} · [5 levostranně šikmé]{.text-hgl-graphite}
+[1 dva vrcholy]{.text-hgl-graphite}; [2 pravostranně šikmé]{.text-hgl-orange}; [3 souměrné]{.text-hgl-graphite}; [4 těžké chvosty]{.text-hgl-graphite}; [5 levostranně šikmé]{.text-hgl-graphite}
 :::
 
 ::: {.notes}
-Callbacky: těžké chvosty jsme viděli u t-rozdělení (L05); dva vrcholy jsme viděli u délek erupcí Old Faithful (L04). Panel 4 se od panelu 3 liší hlavně vzdálenými hodnotami, střed má naopak užší. Počet druhů i plocha jsou typ 2.
+Callbacky: těžké chvosty jsme viděli u t-rozdělení (L05); dva vrcholy jsme viděli u délek erupcí Old Faithful (L04). Panely 3 a 4 mají po `r format_cz(pocet_hodnot_velkeho_souboru, 0)` hodnotách a stejnou vodorovnou osu: panel 4 se od panelu 3 liší hlavně vzdálenými hodnotami (čárky dole), střed má naopak užší. Počet druhů i plocha jsou typ 2.
 :::
 
 ## Proč je tolik biologických veličin pravostranně šikmých?
@@ -563,6 +621,13 @@ podil_1_sd <- stats::pnorm(1) - stats::pnorm(-1)
 podil_2_sd <- stats::pnorm(2) - stats::pnorm(-2)
 podil_3_sd <- stats::pnorm(3) - stats::pnorm(-3)
 
+# The label of the rule names the three rounded shares printed below
+stopifnot(
+  round(100 * podil_1_sd) == 68,
+  round(100 * podil_2_sd) == 95,
+  round(100 * podil_3_sd, 1) == 99.7
+)
+
 vec_pasma <- c("do 1 SD od průměru", "1 až 2 SD", "dál než 2 SD")
 
 data_zvon <-
@@ -620,23 +685,23 @@ ggplot2::ggplot(data = data_zvon, mapping = ggplot2::aes(x = x, y = hustota)) +
 Jaká část hodnot leží v [oranžovém pásmu]{.text-hgl-orange}?
 
 ::: {.card-question}
-**A** · asi polovina
+**A)** asi polovina
 :::
 ::: {.card-question}
-**B** · [asi dvě třetiny]{.rn-circle-orange}
+**B)** [asi dvě třetiny]{.rn-circle-orange}
 :::
 ::: {.card-question}
-**C** · asi 95 %
+**C)** asi 95 %
 :::
 :::
 :::
 
 ::: {.fragment .box-rule}
-Takový zvon je **normální rozdělení** (*normal distribution*): do 1 SD leží asi [`r format_cz(100 * podil_1_sd, 0)` %]{.text-hgl-orange}, do 2 SD asi `r format_cz(100 * podil_2_sd, 0)` % a do 3 SD asi `r format_cz(100 * podil_3_sd, 1)` % hodnot.
+Tento zvon už znáte: normální rozdělení. Nové je **pravidlo 68–95–99,7**: do 1 SD leží asi [`r format_cz(100 * podil_1_sd, 0)` %]{.text-hgl-orange}, do 2 SD asi `r format_cz(100 * podil_2_sd, 0)` % a do 3 SD asi `r format_cz(100 * podil_3_sd, 1)` % hodnot.
 :::
 
 ::: {.notes}
-Zvon znají z L03 (Q–Q grafy) a z t-rozdělení (L04–L05); teď dostává jméno. Průměr určuje střed, SD šířku. Odpověď B. Pokud je čas: 95 % do dvou SD vysvětluje, proč 95% interval spolehlivosti sahá zhruba o dvě standardní chyby na každou stranu.
+Zvon znají z L03 (Q–Q grafy) a z t-rozdělení (L04–L05); normální rozdělení už je pojmenované. Nové je jen pravidlo 68–95–99,7. Průměr určuje střed, SD šířku. Odpověď B. Pokud je čas: 95 % do dvou SD vysvětluje, proč 95% interval spolehlivosti sahá zhruba o dvě standardní chyby na každou stranu.
 :::
 
 ## Platí pravidlo 68 % i pro plochy ostrovů?
@@ -849,7 +914,7 @@ Nápověda: [dlouhý chvost vpravo]{.text-hgl-orange} zvedá body vpravo nad př
 :::
 
 ::: {.notes}
-Q–Q graf porovnává seřazené hodnoty s kvantily normálního rozdělení (L03). Hledáme systematický vzor, ne jednotlivé body mimo přímku; u malých souborů body kolísají víc.
+Q–Q graf (známe od lekce o testování) porovnává seřazené hodnoty s kvantily normálního rozdělení. Hledáme systematický vzor, ne jednotlivé body mimo přímku; u malých souborů body kolísají víc.
 :::
 
 # Sedí na ostrovy přímka?
@@ -967,7 +1032,7 @@ ostrov_rozklad <- data_rozklad[which.max(data_rozklad$residuum), ]
 #| echo: false
 #| fig-width: 7
 #| fig-height: 5.2
-#| fig-alt: "Ostrovy s fialovou přímkou. Jeden ostrov je zvýrazněný oranžově a svislá oranžová úsečka spojuje přímku s jeho skutečným počtem druhů nad ní."
+#| fig-alt: "Ostrovy s fialovou přímkou. Jeden ostrov je zvýrazněný oranžově. Svislá fialová úsečka vede od nuly k přímce (odhadnutá hodnota) a navazující oranžová úsečka od přímky k jeho skutečnému počtu druhů nad ní (residuum)."
 graf_kotva +
   ggplot2::geom_abline(
     intercept = coef(mod_primka)[[1]],
@@ -975,6 +1040,14 @@ graf_kotva +
     colour = barva_model,
     linewidth = 1.4
   ) +
+  # Fitted value: from zero up to the line
+  ggplot2::geom_segment(
+    data = ostrov_rozklad,
+    mapping = ggplot2::aes(xend = plocha_km2, y = 0, yend = odhad),
+    colour = barva_model,
+    linewidth = 1.6
+  ) +
+  # Residual: from the line up to the observed value
   ggplot2::geom_segment(
     data = ostrov_rozklad,
     mapping = ggplot2::aes(xend = plocha_km2, y = odhad, yend = pocet_druhu),
@@ -1077,7 +1150,146 @@ Jen náhodné odchylky: [souměrný zvon kolem nuly]{.text-hgl-orange}. Takový 
 :::
 
 ::: {.notes}
-Simulace: `r pocet_simulovanych_residui` residuí přímky, která vztah vystihuje, se stejnou směrodatnou odchylkou jako residua ostrovů. Normální rozdělení studenti pojmenovali o několik snímků dříve.
+Simulace: `r pocet_simulovanych_residui` residuí přímky, která vztah vystihuje, se stejnou směrodatnou odchylkou jako residua ostrovů. Normální rozdělení znají z lekcí o první přímce a o testování; pravidlo 68–95–99,7 viděli o několik snímků dříve.
+:::
+
+## Který z deseti grafů residuí patří skutečným ostrovům?
+
+```{r}
+#| label: simulovat-sestavu-primky
+#| include: false
+# 9 data sets the line describes exactly (fitted value + normal deviation
+#   with the model's residual SD), each refitted with the same line; the
+#   skripta use 20 panels, the slide 10 so that panels stay readable
+set.seed(seed = 900723)
+
+data_simulace_primka <-
+  simulate(object = mod_primka, nsim = 9)
+
+list_sestava_primka <-
+  purrr::map(
+    .x = data_simulace_primka,
+    .f = function(vec_simulovane_druhy) {
+      mod_simulace <-
+        lm(
+          formula = vec_simulovane_druhy ~ plocha_km2,
+          data = data_ostrovy
+        )
+      data.frame(
+        odhad = fitted(object = mod_simulace),
+        residuum = residuals(object = mod_simulace)
+      )
+    }
+  )
+
+# The real residuals go into a randomly chosen panel
+pozice_skutecnych_primka <-
+  sample(x = 10, size = 1)
+
+list_sestava_primka <-
+  append(
+    x = list_sestava_primka,
+    values = list(
+      data.frame(
+        odhad = fitted(object = mod_primka),
+        residuum = residuals(object = mod_primka)
+      )
+    ),
+    after = pozice_skutecnych_primka - 1
+  )
+
+data_sestava_primka <-
+  purrr::imap(
+    .x = unname(list_sestava_primka),
+    .f = ~ dplyr::mutate(.x, panel = .y)
+  ) |>
+  dplyr::bind_rows()
+
+# The smaller half of the islands by area, the same rows in every panel
+vec_mensi_ostrovy <-
+  data_ostrovy$plocha_km2 <= median(data_ostrovy$plocha_km2)
+
+pocet_mensich_ostrovu <-
+  sum(vec_mensi_ostrovy)
+
+vec_sd_mensich_ostrovu <-
+  purrr::map_dbl(
+    .x = list_sestava_primka,
+    .f = ~ sd(.x$residuum[vec_mensi_ostrovy])
+  )
+
+vec_relativni_maximum <-
+  purrr::map_dbl(
+    .x = list_sestava_primka,
+    .f = ~ max(abs(.x$residuum)) / sd(.x$residuum)
+  )
+
+vec_mensi_na_obou_stranach <-
+  purrr::map_lgl(
+    .x = list_sestava_primka[-pozice_skutecnych_primka],
+    .f = ~ any(.x$residuum[vec_mensi_ostrovy] > 0) &&
+      any(.x$residuum[vec_mensi_ostrovy] < 0)
+  )
+
+# The slide says: 10 panels; all smaller islands lie below zero, more
+#   tightly than in any simulated panel, where they lie on both sides of
+#   zero; the real panel holds the largest residual relative to its
+#   spread; the island far right in every panel is Isabela
+stopifnot(
+  length(list_sestava_primka) == 10,
+  all(vec_mensi_na_obou_stranach),
+  all(residuals(mod_primka)[vec_mensi_ostrovy] < 0),
+  which.min(vec_sd_mensich_ostrovu) == pozice_skutecnych_primka,
+  which.max(vec_relativni_maximum) == pozice_skutecnych_primka,
+  data_ostrovy$ostrov[which.max(fitted(mod_primka))] == "Isabela"
+)
+```
+
+```{r}
+#| label: zobrazit-sestavu-primky
+#| echo: false
+#| fig-width: 14
+#| fig-height: 4.4
+#| fig-alt: "Deset očíslovaných grafů residuí podle odhadnutých hodnot se stejnými osami. Ve všech panelech jsou body nahuštěné vlevo a jeden bod leží daleko vpravo; panely se liší tím, jak jsou body vlevo rozložené kolem nuly."
+ggplot2::ggplot(
+  data = data_sestava_primka,
+  mapping = ggplot2::aes(x = odhad, y = residuum)
+) +
+  ggplot2::geom_hline(
+    yintercept = 0,
+    linetype = "dashed",
+    colour = barva_reference
+  ) +
+  ggplot2::geom_point(colour = barva_data, size = 2.4, alpha = 0.9) +
+  ggplot2::facet_wrap(facets = ggplot2::vars(panel), nrow = 2) +
+  ggplot2::labs(x = "Odhadnutý počet druhů", y = "Residuum") +
+  theme_l10 +
+  ggplot2::theme(
+    axis.text = ggplot2::element_blank(),
+    axis.ticks = ggplot2::element_blank(),
+    panel.grid = ggplot2::element_blank(),
+    strip.text = ggplot2::element_text(
+      size = 16,
+      margin = ggplot2::margin(1, 0, 1, 0)
+    ),
+    panel.spacing = ggplot2::unit(0.4, "lines")
+  )
+```
+
+::: {.panel-question .text-size-smaller}
+**Ve dvojici:** 9 panelů ukazuje simulace přímky, která vztah vystihuje. Který panel patří skutečným ostrovům?
+:::
+
+::: {.fragment .text-size-smaller}
+Skutečná residua: [panel `r pozice_skutecnych_primka`]{.text-hgl-orange}. Všech `r pocet_mensich_ostrovu` menších ostrovů leží [těsně pod nulou]{.text-hgl-orange}, několik ostrovů vysoko nad ní.
+:::
+
+::: {.fragment .takeaway-strip .text-size-smaller}
+Nahuštění vlevo mají [všechny panely]{.text-hgl-graphite}: dělá ho šikmá plocha. Varováním je vzor, který simulace [nemají]{.text-hgl-orange}.
+:::
+
+::: {.notes}
+Simulace: 9krát počet druhů = odhadnutá hodnota přímky + náhodná odchylka z normálního rozdělení se směrodatnou odchylkou rovnou residuální směrodatné odchylce přímky (Residual standard error); každý soubor znovu proložit přímkou. Dvojice se domluví na jednom čísle; pak vyvolat dvě tři nejčastější čísla a hlasovat rukou. Bod úplně vpravo je ve všech panelech Isabela. Postup navrhli Buja a kol. (2009, Phil. Trans. R. Soc. A, doi 10.1098/rsta.2009.0120) jako obdobu testu: kdyby se skutečný graf ničím nelišil, trefí ho náhodou 1 z 10, tedy 0,1; s dvaceti grafy by to bylo 0,05, obvyklá hladina významnosti. Asi 3 minuty.
 :::
 
 ## Co ukazují residua přímky?
@@ -1111,7 +1323,7 @@ vykreslit_diagnostiku <- function(model, popisek_residua) {
     ggplot2::ggplot(data = data_diag, mapping = ggplot2::aes(sample = residuum)) +
     ggplot2::stat_qq(colour = barva_data, size = 2.6) +
     ggplot2::stat_qq_line(colour = barva_reference, linetype = "dashed", linewidth = 1) +
-    ggplot2::labs(x = "Teoretický kvantil normálního rozdělení", y = popisek_residua, title = "Q–Q graf") +
+    ggplot2::labs(x = "Teoretický kvantil", y = popisek_residua, title = "Q–Q graf") +
     theme_l10
 
   cowplot::plot_grid(graf_rv, graf_hist, graf_qq, nrow = 1)
@@ -1127,11 +1339,11 @@ vykreslit_diagnostiku(model = mod_primka, popisek_residua = "Residuum (druhy)")
 ```
 
 ::: {.panel-question}
-**Ve dvojici:** Porovnejte se zvonem z minulého snímku. Najděte alespoň dva vzory, které by u dobře padnoucí přímky neměly být vidět.
+Porovnejte se zvonem a se simulovanými panely: které vzory by u dobře padnoucí přímky neměly být vidět?
 :::
 
 ::: {.fragment .text-size-smaller}
-Residua tvoří [oblouk]{.text-hgl-orange} · jejich [rozptyl roste doprava]{.text-hgl-orange} · histogram i Q–Q graf ukazují [dlouhý chvost vpravo]{.text-hgl-orange}.
+Residua tvoří [oblouk (nelinearita)]{.text-hgl-orange}; jejich [rozptyl roste doprava (heteroskedasticita, vějíř)]{.text-hgl-orange}; histogram i Q–Q graf ukazují [dlouhý chvost vpravo]{.text-hgl-orange}.
 :::
 
 ::: {.notes}
@@ -1188,7 +1400,52 @@ Správně je [C]{.text-hgl-indigo_velvet}: model = přímka + náhodné odchylky
 ::::
 
 ::: {.notes}
-Kontrola porozumění po předchozích dvou snímcích. Callback L03: `lm()` nevyžaduje normální odezvu. Na tuto otázku se vrátíme u kandidáta B, kde je odezva silně šikmá, a residua přesto vyhovují.
+Kontrola porozumění po předchozích dvou snímcích. Callback L03: `lm()` nevyžaduje normální odezvu.
+:::
+
+## Co přidá test normality residuí?
+
+```{r}
+#| label: spocitat-test-normality
+#| include: false
+p_shapiro_primka <-
+  stats::shapiro.test(x = residuals(object = mod_primka))$p.value
+
+text_p_shapiro_primka <-
+  if (p_shapiro_primka < 0.001) {
+    "< 0,001"
+  } else {
+    paste("=", format_cz(p_shapiro_primka, 3))
+  }
+
+# The slide says that the line residuals are clearly rejected
+stopifnot(p_shapiro_primka < 0.05)
+```
+
+::: columns
+::: {.column width="50%"}
+```{r}
+#| label: test-normality-primky
+#| echo: true
+#| class-output: text-size-tiny
+shapiro.test(x = residuals(object = mod_primka))
+```
+:::
+::: {.column width="48%"}
+**Test normality** (Shapiro–Wilkův test) shrne odchylku od normálního tvaru jedním číslem.
+
+::: {.fragment}
+Residua přímky: p [`r text_p_shapiro_primka`]{.text-hgl-orange}, jen stěží pocházejí z normálního rozdělení.
+:::
+:::
+:::
+
+::: {.fragment .box-warning}
+Výsledek testu závisí na [počtu pozorování]{.text-hgl-orange}: u malého souboru odchylku často přehlédne, u velkého odhalí i nepatrnou, která modelu neškodí. O tvaru residuí proto rozhoduje [histogram a Q–Q graf]{.text-hgl-orange}, test čteme spolu s nimi. Velká p-hodnota neznamená, že residua jsou normální.
+:::
+
+::: {.notes}
+Simulace síly testu je ve skriptech: při mírné šikmosti test u 30 pozorování odchylku většinou přehlédne, u 1 000 ji odhalí téměř vždy. Podíl souborů, ve kterých test skutečně existující odchylku odhalí, se nazývá síla testu: roste s počtem pozorování a s velikostí odchylky. Callback na lekci o první přímce: u velkého souboru může i nepatrná odchylka vypadat „statisticky zjistitelně“. Test odpovídá na otázku „lze odchylku odlišit od náhody?“, ne „je odchylka pro model podstatná?“. Naše data mají jen `r pocet_ostrovu` ostrovů, takže velká p-hodnota by sama o sobě mnoho nedokazovala.
 :::
 
 ## Jak jeden velký ostrov ovlivní celou přímku?
@@ -1207,6 +1464,20 @@ ostrov_cook_max <- data_cook_primka$ostrov[data_cook_primka$je_max]
 cook_druhy_primka <- sort(data_cook_primka$cook, decreasing = TRUE)[2]
 ostrov_cook_druhy <-
   data_cook_primka$ostrov[data_cook_primka$cook == cook_druhy_primka]
+
+# Orientation line from the earlier lessons: 4 / number of observations
+hranice_cook <- 4 / nrow(data_ostrovy)
+ostrovy_nad_hranici <-
+  data_cook_primka$ostrov[data_cook_primka$cook > hranice_cook]
+
+# The slide names Isabela as the largest value, far above the line
+stopifnot(
+  ostrov_cook_max %in% ostrovy_nad_hranici,
+  cook_max_primka > 10 * hranice_cook,
+  # The figure description says that, without the largest island, exactly
+  # one island lies above the line
+  length(ostrovy_nad_hranici) == 2
+)
 ```
 
 ::: columns
@@ -1216,14 +1487,29 @@ ostrov_cook_druhy <-
 #| echo: false
 #| fig-width: 8
 #| fig-height: 4.8
-#| fig-alt: "Cookovy vzdálenosti ostrovů v modelu přímky ve dvou panelech. Vlevo všechny ostrovy: Isabela má vzdálenost mnohonásobně vyšší než ostatní, které splývají s nulou. Vpravo stejné ostrovy bez Isabely na přiblížené ose: jejich vzdálenosti jsou nejvýš několik desetin."
-vykreslit_cook <- function(data_cook, nadpis, popisek_y) {
+#| fig-alt: "Cookovy vzdálenosti ostrovů v modelu přímky ve dvou panelech s přerušovanou orientační čarou 4/n. Vlevo všechny ostrovy: Isabela má vzdálenost mnohonásobně vyšší než ostatní, které splývají s nulou. Vpravo stejné ostrovy bez Isabely na přiblížené ose: jejich vzdálenosti jsou nejvýš několik desetin a jen jeden ostrov leží nad čarou."
+vykreslit_cook <- function(data_cook, nadpis, popisek_y, popisek_hranice) {
   data_popisek <- data_cook[data_cook$cook == max(data_cook$cook), ]
 
   ggplot2::ggplot(
     data = data_cook,
     mapping = ggplot2::aes(x = poradi, y = cook, colour = je_max)
   ) +
+    ggplot2::geom_hline(
+      yintercept = hranice_cook,
+      linetype = "dashed",
+      colour = barva_reference
+    ) +
+    ggplot2::annotate(
+      geom = "text",
+      x = 1,
+      y = hranice_cook,
+      label = popisek_hranice,
+      hjust = 0,
+      vjust = -0.6,
+      size = 5.5,
+      colour = barva_reference
+    ) +
     ggplot2::geom_segment(
       mapping = ggplot2::aes(xend = poradi, y = 0, yend = cook),
       linewidth = 1.4
@@ -1250,7 +1536,8 @@ graf_cook_vse <-
   vykreslit_cook(
     data_cook = data_cook_primka,
     nadpis = "Všechny ostrovy",
-    popisek_y = "Cookova vzdálenost"
+    popisek_y = "Cookova vzdálenost",
+    popisek_hranice = ""
   ) +
   ggplot2::scale_y_continuous(labels = function(x) format_cz(x, 0))
 
@@ -1258,16 +1545,17 @@ graf_cook_bez_max <-
   vykreslit_cook(
     data_cook = data_cook_primka[!data_cook_primka$je_max, ],
     nadpis = "Ostatní ostrovy (přiblíženo)",
-    popisek_y = NULL
+    popisek_y = NULL,
+    popisek_hranice = "4/n"
   )
 
 cowplot::plot_grid(graf_cook_vse, graf_cook_bez_max, nrow = 1)
 ```
 :::
 ::: {.column width="38%" .text-size-smaller}
-Cookova vzdálenost: jak moc se změní odhadnuté hodnoty, když ostrov vynecháme.
+Cookova vzdálenost: jak moc se změní odhadnuté hodnoty, když ostrov vynecháme. Orientační hranici 4/n (`r format_cz(hranice_cook, 2)`, čárkovaně) známe z dřívějších lekcí; nad ní leží `r paste(ostrovy_nad_hranici, collapse = " a ")`.
 
-`r ostrov_cook_max`: [`r format_cz(cook_max_primka, 1)`]{.text-hgl-orange} · druhý nejvyšší, `r ostrov_cook_druhy`: `r format_cz(cook_druhy_primka, 2)`
+`r ostrov_cook_max`: [`r format_cz(cook_max_primka, 1)`]{.text-hgl-orange}; druhý nejvyšší, `r ostrov_cook_druhy`: `r format_cz(cook_druhy_primka, 2)`
 
 ::: {.fragment}
 ::: {.panel-result}
@@ -1288,7 +1576,676 @@ jeden ostrov [natáčí celou přímku]{.text-hgl-orange} jako dlouhá páka (p�
 :::
 
 ::: {.notes}
-Cookovu vzdálenost znají z L07 a L09. Isabela není chyba měření a není důvod ji odstranit; problém je v modelu, který neumí popsat plochy lišící se o několik řádů.
+Cookovu vzdálenost i orientační hranici 4/n znají z dřívějších lekcí (skripta lekce o první přímce, přednáška o nejistotě odhadu). Isabela není chyba měření a není důvod ji odstranit; problém je v modelu, který neumí popsat plochy lišící se o několik řádů.
+:::
+
+# Kontrola předpokladů lineárního modelu
+
+## Kterými kontrolami přímka neprošla?
+
+```{r}
+#| label: male-grafy-kontrol
+#| include: true
+#| echo: false
+#| fig-show: hide
+#| dev: "png"
+#| fig-width: 1.6
+#| fig-height: 0.8
+#| fig-dpi: 200
+# Tiny figures for the table, saved as chunk figures 1 to 4 (shape, spread,
+#   normality, influence) and placed in the table cells below
+data_male_grafy <- data.frame(
+  odhad = fitted(object = mod_primka),
+  residuum = residuals(object = mod_primka)
+)
+
+# Spread: straight line through the absolute residuals, drawn on both sides
+mod_rozptyl_maly <- lm(formula = abs(residuum) ~ odhad, data = data_male_grafy)
+data_obalka <- data.frame(
+  odhad = range(data_male_grafy$odhad)
+)
+data_obalka$sirka <- predict(object = mod_rozptyl_maly, newdata = data_obalka)
+
+# The table says the spread grows to the right (fan)
+stopifnot(coef(mod_rozptyl_maly)[["odhad"]] > 0)
+
+theme_maly <- ggplot2::theme_void() +
+  ggplot2::theme(
+    plot.background = ggplot2::element_rect(
+      fill = biostat_background_color,
+      colour = NA
+    ),
+    plot.margin = ggplot2::margin(t = 2, r = 2, b = 2, l = 2)
+  )
+
+graf_maly_zaklad <-
+  ggplot2::ggplot(
+    data = data_male_grafy,
+    mapping = ggplot2::aes(x = odhad, y = residuum)
+  ) +
+  ggplot2::geom_hline(
+    yintercept = 0,
+    linetype = "dashed",
+    colour = barva_reference,
+    linewidth = 0.4
+  ) +
+  ggplot2::geom_point(colour = barva_data, size = 1.1) +
+  theme_maly
+
+print(
+  graf_maly_zaklad +
+    ggplot2::geom_smooth(
+      method = "loess",
+      formula = y ~ x,
+      se = FALSE,
+      colour = barva_fokus,
+      linewidth = 1.5
+    )
+)
+
+print(
+  graf_maly_zaklad +
+    ggplot2::geom_line(
+      data = data_obalka,
+      mapping = ggplot2::aes(x = odhad, y = sirka),
+      colour = barva_fokus,
+      linewidth = 1.5
+    ) +
+    ggplot2::geom_line(
+      data = data_obalka,
+      mapping = ggplot2::aes(x = odhad, y = -sirka),
+      colour = barva_fokus,
+      linewidth = 1.5
+    )
+)
+
+print(
+  ggplot2::ggplot(
+    data = data_male_grafy,
+    mapping = ggplot2::aes(sample = residuum)
+  ) +
+    ggplot2::stat_qq_line(
+      colour = barva_reference,
+      linetype = "dashed",
+      linewidth = 0.6
+    ) +
+    ggplot2::stat_qq(colour = barva_fokus, size = 1.1) +
+    theme_maly
+)
+
+print(
+  ggplot2::ggplot(
+    data = data_cook_primka,
+    mapping = ggplot2::aes(x = poradi, y = cook, fill = je_max)
+  ) +
+    ggplot2::geom_col(width = 0.8) +
+    ggplot2::scale_fill_manual(
+      values = c("FALSE" = barva_data, "TRUE" = barva_fokus),
+      guide = "none"
+    ) +
+    theme_maly
+)
+
+vec_male_grafy <-
+  vapply(
+    X = 1:4,
+    FUN = function(cislo) {
+      knitr::fig_chunk(label = "male-grafy-kontrol", ext = "png", number = cislo)
+    },
+    FUN.VALUE = character(1)
+  )
+```
+
+[**Ve dvojici:** Jak dopadla přímka ostrovů u každé kontroly? (Kontroly od nejdůležitější.)]{.text-size-smaller}
+
+::: {.text-size-smaller}
+| Kontrola | Kde to poznáme | Vzor | Přímka ostrovů |
+|------------------|------------------------|--------|--------------------|
+| **tvar** vztahu | graf residuí: tvar pásu | [![Malý graf residuí přímky s oranžovou vyhlazenou křivkou ve tvaru oblouku](`r vec_male_grafy[1]`){height="50px" style="margin: 0;"}]{.fragment fragment-index=1} | [oblouk]{.fragment .text-hgl-orange fragment-index=1} |
+| **nezávislost** | uspořádání studie | | [z grafů nepoznáme]{.fragment .text-hgl-graphite fragment-index=2} |
+| **rozptyl** residuí | graf residuí: šířka pásu | [![Malý graf residuí přímky; dvě oranžové čáry ukazují, že se pás residuí doprava rozšiřuje](`r vec_male_grafy[2]`){height="50px" style="margin: 0;"}]{.fragment fragment-index=3} | [vějíř]{.fragment .text-hgl-orange fragment-index=3} |
+| **normalita** residuí | histogram, Q–Q graf, pak test | [![Malý Q–Q graf residuí přímky; body se vpravo nahoře zvedají nad přerušovanou přímku](`r vec_male_grafy[3]`){height="50px" style="margin: 0;"}]{.fragment fragment-index=4} | [dlouhý chvost, p `r text_p_shapiro_primka`]{.fragment .text-hgl-orange fragment-index=4} |
+| **vliv** jednoho pozorování | Cookova vzdálenost | [![Malý sloupcový graf Cookových vzdáleností; jediný oranžový sloupec, Isabela, je mnohonásobně vyšší než ostatní](`r vec_male_grafy[4]`){height="50px" style="margin: 0;"}]{.fragment fragment-index=5} | [`r ostrov_cook_max`: `r format_cz(cook_max_primka, 1)`]{.fragment .text-hgl-orange fragment-index=5} |
+:::
+
+::: {.fragment .takeaway-strip .text-size-smaller}
+Pět kontrol projdeme po [každém lineárním modelu]{.text-hgl-orange}: tvar, rozptyl, normalitu a vliv z grafů, nezávislost z toho, [jak data vznikla]{.text-hgl-orange}.
+:::
+
+::: {.notes}
+Řádky jsou seřazené podle důležitosti podle Gelman, Hill a Vehtari (2020, Regression and Other Stories, odd. 11.1): data odpovídají otázce, data zastupují populaci, tvar vztahu, nezávislost, stejný rozptyl, normalita. První dva body z grafů residuí nepoznáme. Všech pět kontrol děláme po každém modelu; pořadí říká, jak vážný je problém, který odhalí. Normalita má pro odhad sklonu nejmenší význam, větší při predikci jednotlivých nových hodnot. Kontrolu normality ale nevynecháváme: dlouhý chvost často prozradí jiný problém (u ostrovů šel s obloukem a s vlivem jediného ostrova). Vliv jednoho pozorování není předpoklad modelu, proto je poslední; hlídá, aby závěr nestál na jediném pozorování. Ve skriptech je rámeček „Které kontroly jsou nejdůležitější?“; seznam kontrol je tam číslovaný v pořadí, ve kterém grafy čteme.
+
+Shrnutí toho, co studenti na přímce ostrovů právě viděli; dvojicím dát chvíli, pak odhalovat řádek po řádku. Co má platit (jako ve skriptech): tvar vztahu odpovídá modelu; pozorování jsou nezávislá; rozptyl residuí je všude podobný; residua mají přibližně normální tvar; o výsledku nerozhoduje jediné pozorování. Callback: čtyři oblasti z lekce o první přímce (tvar vztahu, rozptyl residuí, tvar residuí, nezávislost) a krok 6 postupu z minulé lekce „Zkontrolujte předpoklady a vlivná pozorování“. Test normality čteme s ohledem na počet pozorování. Několik hodnot Cookovy vzdálenosti těsně nad 4/n je běžné (u přímky ostrovů `r ostrov_cook_druhy`), varováním je hodnota mnohonásobně vyšší než ostatní. Nezávislost nechat otevřenou: na konci přednášky se zeptáme, zda jsou ostrovy jednoho souostroví nezávislé.
+:::
+
+## Prošly kontrolami dřívější modely?
+
+```{r}
+#| label: odhadnout-modely-drivejsich-lekci
+#| include: false
+# I (kosatce), lekce o první přímce: tabulka iris je součástí R
+data_kosatce <- data.frame(
+  sirka_listku = iris$Petal.Width,
+  delka_listku = iris$Petal.Length,
+  druh = iris$Species
+)
+
+mod_kosatce <- lm(
+  formula = delka_listku ~ sirka_listku,
+  data = data_kosatce
+)
+
+# II (gejzír), lekce o nejistotě: délku erupce převedeme na minuty
+data_gejzir <- read.csv(file = here::here("data", "old_faithful_2024.csv"))
+data_gejzir$delka_erupce_min <- data_gejzir$duration / 60
+
+mod_gejzir <- lm(
+  formula = cekani_min ~ delka_erupce_min,
+  data = data_gejzir
+)
+
+# III (tučňáci) and IV (krabi) are shown in the skripta only
+
+# V (stromy), minulá lekce: model Posun mezi druhy; stejný model se vrací
+#   na snímku o oblouku v residuích stromů
+data_stromy <- read.csv(file = here::here("data", "allometrie_stromu.csv"))
+data_stromy$druh_stromu <- factor(x = data_stromy$druh_stromu)
+
+mod_stromy_primka <- lm(
+  formula = vyska_stromu_m ~ prumer_kmene_cm + druh_stromu,
+  data = data_stromy
+)
+
+# Numbers under each column: n, Shapiro-Wilk p, largest Cook's distance, 4/n
+data_kontroly_modelu <-
+  tibble::tibble(
+    klic = c("kosatce", "gejzir", "stromy"),
+    nadpis = c(
+      "I (kosatce)",
+      "II (gejzír)",
+      "V (stromy)"
+    ),
+    # Response ~ predictors of each model, in words, under the column title
+    vzorec = c(
+      "délka ~ šířka lístku",
+      "čekání ~ délka erupce",
+      "výška ~ průměr + druh"
+    ),
+    vyhladit = c(TRUE, TRUE, TRUE),
+    mod = list(
+      mod_kosatce,
+      mod_gejzir,
+      mod_stromy_primka
+    )
+  ) |>
+  dplyr::mutate(
+    n = purrr::map_int(.x = mod, .f = stats::nobs),
+    p_shapiro = purrr::map_dbl(
+      .x = mod,
+      .f = ~ stats::shapiro.test(stats::residuals(.x))$p.value
+    ),
+    cook_max = purrr::map_dbl(
+      .x = mod,
+      .f = ~ max(stats::cooks.distance(.x))
+    ),
+    hranice_cook_modelu = 4 / n,
+    # Three decimals below 0.1, so that p just above 0.05 stays visible
+    text_p = dplyr::case_when(
+      p_shapiro < 0.001 ~ "< 0,001",
+      p_shapiro < 0.1 ~ paste("=", format_cz(p_shapiro, 3)),
+      .default = paste("=", format_cz(p_shapiro, 2))
+    ),
+    text_cisla = paste0(
+      "n = ", n, "; p ", text_p, "\n",
+      "Cook ", format_cz(cook_max, 2),
+      " (4/n ", format_cz(hranice_cook_modelu, 2), ")"
+    )
+  )
+
+vec_p_shapiro_modelu <-
+  rlang::set_names(
+    x = data_kontroly_modelu$p_shapiro,
+    nm = data_kontroly_modelu$klic
+  )
+
+# Verdicts of the five checks, identical to the answer table in the skripta;
+#   checks in the order of importance used on the previous slide
+vec_nazvy_kontrol <- c("tvar", "nezávislost", "rozptyl", "normalita", "vliv")
+
+data_verdikty_modelu <-
+  tibble::tribble(
+    ~klic, ~tvar, ~nezavislost, ~rozptyl, ~normalita, ~vliv,
+    "kosatce", "porušeno", "nevíme", "porušeno", "splněno", "splněno",
+    "gejzir", "sporné", "sporné", "splněno", "sporné", "splněno",
+    "stromy", "porušeno", "nevíme", "splněno", "porušeno", "splněno"
+  )
+
+# Evidence behind the verdicts that rest on numbers
+vec_prumer_residui_kosatcu <-
+  tapply(
+    X = stats::residuals(mod_kosatce),
+    INDEX = data_kosatce$druh,
+    FUN = mean
+  )
+
+vec_sd_residui_kosatcu <-
+  tapply(
+    X = stats::residuals(mod_kosatce),
+    INDEX = data_kosatce$druh,
+    FUN = stats::sd
+  )
+
+# Old Faithful eruptions between the two clusters (mid-length eruptions)
+vec_residua_gejzir_stred <-
+  stats::residuals(mod_gejzir)[
+    stats::fitted(mod_gejzir) > 78 & stats::fitted(mod_gejzir) < 95
+  ]
+
+# Mean residual of the trees in the lowest, middle and highest third of the
+#   fitted heights
+vec_prumer_residui_tretin_stromu <-
+  tapply(
+    X = stats::residuals(mod_stromy_primka),
+    INDEX = cut(
+      x = stats::fitted(mod_stromy_primka),
+      breaks = stats::quantile(
+        x = stats::fitted(mod_stromy_primka),
+        probs = c(0, 1 / 3, 2 / 3, 1)
+      ),
+      include.lowest = TRUE
+    ),
+    FUN = mean
+  )
+
+# The verdicts say: I waves by species and fans out (virginica spreads much
+#   more than setosa); II has mid-length eruptions mostly above zero; V forms
+#   an arch; normality is not rejected for I and is rejected for II and V; no
+#   model has a Cook's distance near 1
+stopifnot(
+  vec_prumer_residui_kosatcu[["setosa"]] < 0,
+  vec_prumer_residui_kosatcu[["versicolor"]] > 0,
+  vec_sd_residui_kosatcu[["virginica"]] >
+    2 * vec_sd_residui_kosatcu[["setosa"]],
+  mean(vec_residua_gejzir_stred > 0) > 0.5,
+  vec_prumer_residui_tretin_stromu[[1]] < 0,
+  vec_prumer_residui_tretin_stromu[[2]] > 0,
+  vec_prumer_residui_tretin_stromu[[3]] < 0,
+  vec_p_shapiro_modelu[["kosatce"]] > 0.05,
+  vec_p_shapiro_modelu[["gejzir"]] < 0.05,
+  vec_p_shapiro_modelu[["stromy"]] < 0.05,
+  all(data_kontroly_modelu$cook_max < 0.5),
+  identical(data_verdikty_modelu$klic, data_kontroly_modelu$klic)
+)
+
+# Small panels for the overview: axis titles replaced by row labels
+# Text sizes chosen so that titles, numbers and verdicts stay at about
+#   16 px or more on the 1050 x 700 slide
+theme_l10_maly <- theme_biostat(base_size = 13) +
+  ggplot2::theme(
+    text = ggplot2::element_text(family = ""),
+    panel.grid.minor = ggplot2::element_blank(),
+    axis.text.y = ggplot2::element_text(size = 12.5),
+    axis.text.x = ggplot2::element_blank(),
+    axis.ticks.x = ggplot2::element_blank(),
+    plot.title = ggplot2::element_text(
+      family = "",
+      size = 15,
+      face = "bold",
+      hjust = 0.5
+    ),
+    plot.subtitle = ggplot2::element_text(
+      family = "",
+      size = 12.5,
+      colour = barva_reference,
+      hjust = 0.5
+    ),
+    # Titles centred over the whole column, so the longer formulas fit
+    plot.title.position = "plot",
+    plot.margin = ggplot2::margin(t = 2, r = 6, b = 2, l = 2)
+  )
+
+popisky_os_cz <- function(x) {
+  format(
+    x = x,
+    decimal.mark = ",",
+    big.mark = " ",
+    trim = TRUE,
+    drop0trailing = TRUE,
+    scientific = FALSE
+  )
+}
+
+# Residual plot and Q-Q plot of one model, in the style of the island slides
+vykreslit_kontrolu_modelu <- function(model, nadpis, vzorec, vyhladit) {
+  data_diag <- data.frame(
+    odhad = stats::fitted(model),
+    residuum = stats::residuals(model)
+  )
+
+  graf_residua <-
+    ggplot2::ggplot(
+      data = data_diag,
+      mapping = ggplot2::aes(x = odhad, y = residuum)
+    ) +
+    ggplot2::geom_hline(
+      yintercept = 0,
+      linetype = "dashed",
+      colour = barva_reference
+    ) +
+    ggplot2::geom_point(colour = barva_data, size = 1.1, alpha = 0.7) +
+    ggplot2::scale_x_continuous(labels = popisky_os_cz, n.breaks = 3) +
+    ggplot2::scale_y_continuous(labels = popisky_os_cz, n.breaks = 4) +
+    ggplot2::labs(x = NULL, y = NULL, title = nadpis, subtitle = vzorec) +
+    theme_l10_maly
+
+  if (vyhladit) {
+    graf_residua <-
+      graf_residua +
+      ggplot2::geom_smooth(
+        method = "loess",
+        formula = y ~ x,
+        se = FALSE,
+        colour = barva_fokus,
+        linewidth = 1.1
+      )
+  }
+
+  graf_hist <-
+    ggplot2::ggplot(
+      data = data_diag,
+      mapping = ggplot2::aes(x = residuum)
+    ) +
+    ggplot2::geom_histogram(bins = 15, fill = barva_data, colour = "white") +
+    ggplot2::scale_x_continuous(labels = popisky_os_cz, n.breaks = 4) +
+    ggplot2::labs(x = NULL, y = NULL) +
+    theme_l10_maly +
+    # The shape matters in the histogram, not the counts
+    ggplot2::theme(
+      axis.text.x = ggplot2::element_text(size = 11),
+      axis.text.y = ggplot2::element_blank(),
+      axis.ticks.y = ggplot2::element_blank(),
+      panel.grid = ggplot2::element_blank()
+    )
+
+  graf_qq <-
+    ggplot2::ggplot(
+      data = data_diag,
+      mapping = ggplot2::aes(sample = residuum)
+    ) +
+    ggplot2::stat_qq_line(
+      colour = barva_reference,
+      linetype = "dashed",
+      linewidth = 0.8
+    ) +
+    ggplot2::stat_qq(colour = barva_data, size = 1.1, alpha = 0.7) +
+    ggplot2::labs(x = NULL, y = NULL) +
+    theme_l10_maly +
+    # The shape matters in the Q-Q plot, not the values on its axes
+    ggplot2::theme(
+      axis.text.y = ggplot2::element_blank(),
+      axis.ticks.y = ggplot2::element_blank()
+    )
+
+  list(residua = graf_residua, histogram = graf_hist, qq = graf_qq)
+}
+
+popsat_radek <- function(text) {
+  cowplot::ggdraw() +
+    cowplot::draw_label(
+      label = text,
+      angle = 90,
+      size = 12,
+      colour = barva_reference
+    )
+}
+
+popsat_cisla <- function(text) {
+  cowplot::ggdraw() +
+    cowplot::draw_label(
+      label = text,
+      size = 12.5,
+      colour = barva_reference,
+      lineheight = 1.1
+    )
+}
+
+# Five results of one model (the names of the checks stand once on the left);
+#   problems are marked like the orange highlights in the slide text
+vykreslit_verdikty_modelu <- function(klic_modelu) {
+  vec_verdikty <-
+    unlist(
+      data_verdikty_modelu[data_verdikty_modelu$klic == klic_modelu, -1]
+    )
+
+  data_text <- tibble::tibble(
+    poradi = 5:1,
+    text = vec_verdikty,
+    problem = vec_verdikty %in% c("porušeno", "sporné")
+  )
+
+  ggplot2::ggplot(
+    data = data_text,
+    mapping = ggplot2::aes(x = 0.5, y = poradi, label = text, fill = problem)
+  ) +
+    ggplot2::geom_label(
+      hjust = 0.5,
+      size = 12.5 / ggplot2::.pt,
+      colour = barva_reference,
+      label.size = 0,
+      label.padding = grid::unit(0.1, "lines")
+    ) +
+    ggplot2::scale_fill_manual(
+      values = c("FALSE" = "transparent", "TRUE" = barva_fokus),
+      guide = "none"
+    ) +
+    ggplot2::scale_x_continuous(limits = c(0, 1)) +
+    ggplot2::scale_y_continuous(limits = c(0.5, 5.5)) +
+    ggplot2::theme_void()
+}
+
+# Names of the five checks, in the label column left of the results
+vykreslit_nazvy_kontrol <- function() {
+  ggplot2::ggplot(
+    data = tibble::tibble(poradi = 5:1, text = vec_nazvy_kontrol),
+    mapping = ggplot2::aes(x = 1, y = poradi, label = text)
+  ) +
+    ggplot2::geom_text(
+      hjust = 1,
+      size = 12.5 / ggplot2::.pt,
+      fontface = "bold",
+      colour = barva_reference
+    ) +
+    ggplot2::scale_x_continuous(limits = c(0, 1)) +
+    ggplot2::scale_y_continuous(limits = c(0.5, 5.5)) +
+    ggplot2::theme_void()
+}
+
+# Label column wide enough for the names of the checks; every row of the
+#   figure uses it, so that the model columns stay aligned
+sirka_popisku_radku <- 0.11
+```
+
+[**Ve dvojici:** Projděte u jednoho modelu pět kontrol. Mění problém tehdejší závěr?]{.text-size-smaller}
+
+::: {.r-stack}
+```{r}
+#| label: zobrazit-modely-drivejsich-lekci
+#| echo: false
+#| fig-height: 4.6
+#| fig-alt: !expr 'paste0("Graf residuí, histogram residuí a Q–Q graf tří modelů z dřívějších lekcí ve sloupcích I, II a V; nad každým sloupcem je odezva a prediktory modelu, pod ním počet pozorování, p-hodnota testu normality a největší Cookova vzdálenost s hranicí 4/n. I kosatce: residua se vlní, vlevo úzký shluk kolem nuly, vpravo širší oblak, který se doprava rozšiřuje; histogram přibližně souměrný; Q–Q body blízko přímky. II gejzír: dva shluky kolem nuly, mezi nimi několik bodů vysoko nad nulou a vyhlazená křivka tvoří hrb; histogram s delším chvostem vpravo; Q–Q body sledují přímku, vpravo nahoře se několik zvedá. V stromy: oblouk, nízké a vysoké odhady pod nulou, střední nad nulou; histogram nepravidelný; Q–Q body se vlní kolem přímky. Čísla: ", paste0(data_kontroly_modelu$nadpis, ", ", data_kontroly_modelu$vzorec, ": n ", data_kontroly_modelu$n, ", p ", data_kontroly_modelu$text_p, ", max. Cook ", format_cz(data_kontroly_modelu$cook_max, 2), ", 4/n ", format_cz(data_kontroly_modelu$hranice_cook_modelu, 2), collapse = "; "), ". Pod grafy vlevo stojí názvy pěti kontrol od nejdůležitější: ", paste(vec_nazvy_kontrol, collapse = ", "), "; výsledky pod modely se odkrývají postupně.")'
+list_grafy_modelu <-
+  purrr::pmap(
+    .l = list(
+      data_kontroly_modelu$mod,
+      data_kontroly_modelu$nadpis,
+      data_kontroly_modelu$vzorec,
+      data_kontroly_modelu$vyhladit
+    ),
+    .f = vykreslit_kontrolu_modelu
+  )
+
+radek_residua <-
+  cowplot::plot_grid(
+    plotlist = purrr::map(list_grafy_modelu, "residua"),
+    nrow = 1
+  )
+
+radek_histogram <-
+  cowplot::plot_grid(
+    plotlist = purrr::map(list_grafy_modelu, "histogram"),
+    nrow = 1
+  )
+
+radek_qq <-
+  cowplot::plot_grid(
+    plotlist = purrr::map(list_grafy_modelu, "qq"),
+    nrow = 1
+  )
+
+radek_cisla <-
+  cowplot::plot_grid(
+    plotlist = purrr::map(data_kontroly_modelu$text_cisla, popsat_cisla),
+    nrow = 1
+  )
+
+graf_kontroly_modelu <-
+  cowplot::plot_grid(
+    cowplot::plot_grid(
+      popsat_radek("Residua"),
+      radek_residua,
+      nrow = 1,
+      rel_widths = c(sirka_popisku_radku, 1)
+    ),
+    cowplot::plot_grid(
+      popsat_radek("Histogram"),
+      radek_histogram,
+      nrow = 1,
+      rel_widths = c(sirka_popisku_radku, 1)
+    ),
+    cowplot::plot_grid(
+      popsat_radek("Q–Q graf"),
+      radek_qq,
+      nrow = 1,
+      rel_widths = c(sirka_popisku_radku, 1)
+    ),
+    cowplot::plot_grid(
+      NULL,
+      radek_cisla,
+      nrow = 1,
+      rel_widths = c(sirka_popisku_radku, 1)
+    ),
+    ncol = 1,
+    rel_heights = c(1.45, 0.9, 0.9, 0.45)
+  )
+
+# Verdict row with the first `pocet` models revealed; the others stay empty,
+#   so that the verdicts appear one model at a time
+sestavit_verdikty <- function(pocet) {
+  list_verdikty <-
+    purrr::imap(
+      .x = data_verdikty_modelu$klic,
+      .f = function(klic_modelu, poradi) {
+        if (poradi <= pocet) {
+          vykreslit_verdikty_modelu(klic_modelu)
+        } else {
+          ggplot2::ggplot() + ggplot2::theme_void()
+        }
+      }
+    )
+
+  cowplot::plot_grid(
+    vykreslit_nazvy_kontrol(),
+    cowplot::plot_grid(plotlist = list_verdikty, nrow = 1),
+    nrow = 1,
+    rel_widths = c(sirka_popisku_radku, 1)
+  )
+}
+
+# Alt text of the verdicts of the first `pocet` models
+popsat_verdikty <- function(pocet) {
+  paste0(
+    data_kontroly_modelu$nadpis[seq_len(pocet)],
+    ": ",
+    purrr::map_chr(
+      .x = data_kontroly_modelu$klic[seq_len(pocet)],
+      .f = function(klic_modelu) {
+        paste(
+          paste(
+            vec_nazvy_kontrol,
+            unlist(
+              data_verdikty_modelu[data_verdikty_modelu$klic == klic_modelu, -1]
+            )
+          ),
+          collapse = ", "
+        )
+      }
+    ),
+    collapse = "; "
+  )
+}
+
+# The results are revealed as otherwise identical images stacked on top;
+#   here only the names of the checks show
+vec_vysky_radku <- c(3.7, 1.25)
+
+cowplot::plot_grid(
+  graf_kontroly_modelu,
+  sestavit_verdikty(0),
+  ncol = 1,
+  rel_heights = vec_vysky_radku
+)
+```
+
+::: {.fragment}
+```{r}
+#| label: zobrazit-verdikty-modelu-1
+#| echo: false
+#| fig-height: 4.6
+#| fig-alt: !expr 'paste0("Stejné grafy tří modelů; pod sloupcem I jsou výsledky pěti kontrol od nejdůležitější. ", popsat_verdikty(1), ".")'
+cowplot::plot_grid(
+  graf_kontroly_modelu,
+  sestavit_verdikty(1),
+  ncol = 1,
+  rel_heights = vec_vysky_radku
+)
+```
+:::
+::: {.fragment}
+```{r}
+#| label: zobrazit-verdikty-modelu-2
+#| echo: false
+#| fig-height: 4.6
+#| fig-alt: !expr 'paste0("Stejné grafy tří modelů; pod sloupci I a II jsou výsledky pěti kontrol od nejdůležitější. ", popsat_verdikty(2), ".")'
+cowplot::plot_grid(
+  graf_kontroly_modelu,
+  sestavit_verdikty(2),
+  ncol = 1,
+  rel_heights = vec_vysky_radku
+)
+```
+:::
+::: {.fragment}
+```{r}
+#| label: zobrazit-verdikty-modelu-3
+#| echo: false
+#| fig-height: 4.6
+#| fig-alt: !expr 'paste0("Stejné grafy tří modelů; pod každým sloupcem jsou výsledky pěti kontrol od nejdůležitější. ", popsat_verdikty(3), ".")'
+cowplot::plot_grid(
+  graf_kontroly_modelu,
+  sestavit_verdikty(3),
+  ncol = 1,
+  rel_heights = vec_vysky_radku
+)
+```
+:::
+:::
+
+::: {.fragment .text-size-smaller}
+Porušená kontrola neznamená hned špatný závěr; ptáme se, [co problém mění]{.text-hgl-orange}.
+:::
+
+::: {.notes}
+Modely jsou odhadnuté znovu se stejnými daty a proměnnými jako tehdy: I kosatce (lekce o první přímce), II gejzír Old Faithful (lekce o nejistotě), V stromy, model Posun mezi druhy (minulá lekce). Skripta mají všech pět modelů; III tučňáci a IV krabi prošli všemi kontrolami z grafů, proto tu chybí a čísla I, II a V odpovídají skriptům. Dvojice si vyberou jeden model (např. podle řady), pak odhalovat verdikty po jednom modelu. I: residua se vlní podle druhů (známe z lekce o první přímce) a residua *I. virginica* mají víc než dvojnásobnou směrodatnou odchylku než residua *I. setosa* (vějíř); závěr o souvislosti platí, přímka je ale pro tři druhy hrubý popis a SE sklonu jen přibližná. II: erupce střední délky leží převážně nad nulou; test při `r data_kontroly_modelu$n[2]` erupcích odchylku odhalil, ale Q–Q graf je blízko přímky, proto „sporné“; nezávislost sporná, protože blízké erupce mohou být v čase propojené. V: oblouk z minulé lekce; odchylka od normálního tvaru je jeho důsledkem. Tady problém závěr mění; ke stromům se vrátíme na konci přednášky. Nezávislost: „nevíme“ znamená, že lekce nepopsala, jak byla pozorování vybrána. Kód modelů je ve skriptech.
 :::
 
 ## Co už o ostrovech víme?
@@ -1306,8 +2263,7 @@ Jak rychle roste počet druhů rostlin s plochou ostrova?
 
 - počet druhů i plocha jsou [pravostranně šikmé]{.text-hgl-orange};
 - přímka míjí většinu malých ostrovů;
-- residua se ohýbají, rozšiřují a mají dlouhý chvost;
-- přímku natáčí [jediný ostrov]{.text-hgl-orange}.
+- přímka neprošla kontrolou [tvaru vztahu, rozptylu, normality residuí ani vlivu]{.text-hgl-orange}.
 :::
 :::
 ::: {.column width="48%" .fragment}
@@ -1322,310 +2278,369 @@ Jak rychle roste počet druhů rostlin s plochou ostrova?
 
 ::::
 
+::: {.notes}
+Návrat k hlavní otázce. Vlevo, co víme z dat a z pěti kontrol; vpravo otevřené otázky, které vedou k transformacím. Jakou úpravou, zatím neříkat; kontrola nezávislosti zůstává otevřená do konce přednášky.
+:::
+
 # Transformace: poloha a měřítko, nebo tvar?
 
-## Změní se tvar rozdělení, když plochu převedeme na hektary?
-
-::: columns
-::: {.column width="36%"}
-
-<br>
+## Jednotky a centrování
 
 ```{r}
-#| label: prevest-na-hektary
-#| echo: true
-data_ostrovy$plocha_ha <-
-  data_ostrovy$plocha_km2 * 100
-```
+#| label: spocitat-jednotky-centrovani
+#| include: false
+data_ostrovy$plocha_ha <- data_ostrovy$plocha_km2 * 100
 
-<br>
-
-[Jeden km² má 100 hektarů.]{.text-size-smaller}
-:::
-::: {.column width="62%" .fragment}
-```{r}
-#| label: zobrazit-km2-a-hektary
-#| echo: false
-#| fig-width: 7.5
-#| fig-height: 4.6
-#| fig-alt: "Dva histogramy plochy ostrovů se zcela stejným tvarem. Liší se jen čísla na vodorovné ose, která jsou vpravo stokrát větší."
-vec_jednotky <- c("km²", "hektary")
-
-data_jednotky <-
-  tibble::tibble(
-    jednotka = factor(
-      x = rep(x = vec_jednotky, each = pocet_ostrovu),
-      levels = vec_jednotky
-    ),
-    hodnota = c(data_ostrovy$plocha_km2, data_ostrovy$plocha_ha)
-  )
-
-ggplot2::ggplot(data = data_jednotky, mapping = ggplot2::aes(x = hodnota)) +
-  ggplot2::geom_histogram(bins = 15, fill = barva_data, colour = "white") +
-  ggplot2::facet_wrap(facets = ggplot2::vars(jednotka), scales = "free_x") +
-  skala_y_pocty +
-  ggplot2::scale_x_continuous(
-    labels = function(x) format_cz(x, 0),
-    n.breaks = 3,
-    expand = ggplot2::expansion(mult = c(0.03, 0.15))
-  ) +
-  ggplot2::labs(x = "Plocha ostrova", y = "Počet ostrovů") +
-  theme_l10
-
-```
-
-[mění jen měřítko]{.text-hgl-graphite} — pořadí ostrovů i poměry vzdáleností mezi nimi zůstávají.
-:::
-:::
-
-::: {.notes}
-Krátká předpověď rukou: změní se tvar? Pak odhalit. Změnu jednotek používáme při spojování dat z různých zdrojů nebo pro čitelnější koeficient (druhy na 100 km² místo na 1 km²).
-:::
-
-## Co se změní, když od plochy odečteme průměr?
-
-::: columns
-::: {.column width="44%"}
-```{r}
-#| label: centrovat-plochu
-#| echo: true
-#| class-output: text-size-tiny
 data_ostrovy$plocha_centrovana <-
-  data_ostrovy$plocha_km2 -
-  mean(x = data_ostrovy$plocha_km2)
+  data_ostrovy$plocha_km2 - mean(x = data_ostrovy$plocha_km2)
 
 mod_centrovany <- lm(
   formula = pocet_druhu ~ plocha_centrovana,
   data = data_ostrovy
 )
 
-coef(object = mod_primka)
-coef(object = mod_centrovany)
-```
-:::
-::: {.column width="54%"}
-```{r}
-#| label: zobrazit-centrovani
-#| echo: false
-#| fig-width: 6.8
-#| fig-height: 4.2
-#| fig-alt: "Dva bodové grafy se stejnými body a stejnou fialovou přímkou. Vlevo leží nula vodorovné osy u nejmenších ostrovů, vpravo uprostřed v průměrné ploše. Fialový kosočtverec označuje intercept, tedy výšku přímky v nule; vpravo leží výš."
-vec_skaly_centrovani <- c("Plocha (km²)", "Centrovaná plocha")
+# The slide says: centring keeps the slope and changes the intercept
+stopifnot(
+  isTRUE(all.equal(coef(mod_primka)[[2]], coef(mod_centrovany)[[2]])),
+  !isTRUE(all.equal(coef(mod_primka)[[1]], coef(mod_centrovany)[[1]]))
+)
 
-data_centrovani <-
-  tibble::tibble(
-    skala = factor(
-      x = rep(x = vec_skaly_centrovani, each = pocet_ostrovu),
-      levels = vec_skaly_centrovani
+# One histogram of island areas on a given scale; the same 15 bins on every
+#   transformation slide, so that the shapes can be compared
+vykreslit_hist_plochy <- function(hodnoty, popisek_x) {
+  ggplot2::ggplot(
+    data = data.frame(hodnota = hodnoty),
+    mapping = ggplot2::aes(x = hodnota)
+  ) +
+    ggplot2::geom_histogram(bins = 15, fill = barva_data, colour = "white") +
+    ggplot2::scale_x_continuous(
+      labels = function(x) format_cz(x, 0),
+      n.breaks = 4,
+      expand = ggplot2::expansion(mult = c(0.04, 0.14))
+    ) +
+    skala_y_pocty +
+    ggplot2::labs(x = popisek_x, y = "Počet ostrovů") +
+    theme_l10
+}
+
+# Histogram before (km²) and after a transformation, side by side
+#   (with ukazat_po = FALSE the right panel stays empty, for a prediction)
+vykreslit_pred_po <- function(hodnoty_po, popisek_po, ukazat_po = TRUE) {
+  graf_po <-
+    if (ukazat_po) {
+      vykreslit_hist_plochy(hodnoty = hodnoty_po, popisek_x = popisek_po)
+    } else {
+      ggplot2::ggplot() + ggplot2::theme_void()
+    }
+
+  cowplot::plot_grid(
+    vykreslit_hist_plochy(
+      hodnoty = data_ostrovy$plocha_km2,
+      popisek_x = "Plocha (km²)"
     ),
-    plocha = c(data_ostrovy$plocha_km2, data_ostrovy$plocha_centrovana),
-    pocet_druhu = rep(x = data_ostrovy$pocet_druhu, times = 2)
+    graf_po,
+    nrow = 1
   )
-
-data_intercepty <-
-  tibble::tibble(
-    skala = factor(x = vec_skaly_centrovani, levels = vec_skaly_centrovani),
-    intercept = c(coef(mod_primka)[[1]], coef(mod_centrovany)[[1]]),
-    sklon = c(coef(mod_primka)[[2]], coef(mod_centrovany)[[2]])
-  )
-
-ggplot2::ggplot(
-  data = data_centrovani,
-  mapping = ggplot2::aes(x = plocha, y = pocet_druhu)
-) +
-  ggplot2::geom_vline(xintercept = 0, linetype = "dashed", colour = barva_reference) +
-  ggplot2::geom_point(colour = barva_data, size = 2.2, alpha = 0.85) +
-  ggplot2::geom_abline(
-    data = data_intercepty,
-    mapping = ggplot2::aes(intercept = intercept, slope = sklon),
-    colour = barva_model,
-    linewidth = 1.2
-  ) +
-  ggplot2::geom_point(
-    data = data_intercepty,
-    mapping = ggplot2::aes(x = 0, y = intercept),
-    shape = 23,
-    size = 5,
-    fill = barva_model,
-    colour = barva_reference
-  ) +
-  ggplot2::facet_wrap(facets = ggplot2::vars(skala), scales = "free_x") +
-  ggplot2::scale_x_continuous(labels = function(x) format_cz(x, 0), n.breaks = 3) +
-  ggplot2::labs(x = NULL, y = "Počet druhů") +
-  theme_l10
+}
 ```
 
-::: {.panel-question .text-size-smaller}
-**Ve dvojici:** Co znamená intercept po centrování?
+::: {.columns .text-size-smaller}
+::: {.column width="32%"}
+**Plocha v km²**
+
+`x` = `plocha_km2`
+
+```{r}
+#| label: zobrazit-plochu-km2
+#| echo: false
+#| fig-width: 4
+#| fig-height: 3
+#| fig-alt: "Histogram plochy ostrovů v km²: většina ostrovů leží v prvním sloupci u nuly, dlouhý chvost vpravo sahá až k Isabele."
+vykreslit_hist_plochy(
+  hodnoty = data_ostrovy$plocha_km2,
+  popisek_x = "Plocha (km²)"
+)
+```
 :::
+::: {.column width="32%" .fragment}
+**Převod na hektary**
+
+`x * 100`
+
+```{r}
+#| label: zobrazit-plochu-ha
+#| echo: false
+#| fig-width: 4
+#| fig-height: 3
+#| fig-alt: "Stejný histogram s osou v hektarech: tvar se nezměnil, čísla na ose jsou stokrát větší."
+vykreslit_hist_plochy(
+  hodnoty = data_ostrovy$plocha_ha,
+  popisek_x = "Plocha (ha)"
+)
+```
+
+Stejný tvar, čísla stokrát větší: mění jen [měřítko]{.text-hgl-graphite}.
+:::
+::: {.column width="32%" .fragment}
+**Centrování**
+
+`x - mean(x)`
+
+```{r}
+#| label: zobrazit-plochu-centrovanou
+#| echo: false
+#| fig-width: 4
+#| fig-height: 3
+#| fig-alt: "Stejný histogram posunutý tak, že průměrná plocha leží v nule: tvar se nezměnil."
+vykreslit_hist_plochy(
+  hodnoty = data_ostrovy$plocha_centrovana,
+  popisek_x = "Centrovaná plocha (km²)"
+)
+```
+
+Stejný tvar, posunutý: mění jen [polohu]{.text-hgl-graphite}.
 :::
 :::
 
 ::: {.fragment .text-size-smaller}
-Sklon se [nezměnil]{.text-hgl-graphite} (`r format_cz(coef(mod_primka)[[2]], 3)`). Intercept `r format_cz(coef(mod_primka)[[1]], 1)` → [`r format_cz(coef(mod_centrovany)[[1]], 1)`]{.text-hgl-indigo_velvet}: odhad druhů pro ostrov [průměrné plochy]{.text-hgl-indigo_velvet}, ne pro neexistující ostrov s nulovou plochou. · [mění jen polohu]{.text-hgl-graphite}
+Odečtení průměru se nazývá **centrování** (*centring*). V modelu s centrovanou plochou zůstane sklon `r format_cz(coef(mod_primka)[[2]], 3)`; intercept `r format_cz(coef(mod_primka)[[1]], 1)` → [`r format_cz(coef(mod_centrovany)[[1]], 1)`]{.text-hgl-indigo_velvet} pak platí pro ostrov [průměrné plochy]{.text-hgl-indigo_velvet}, ne pro ostrov s nulovou plochou.
 :::
 
 ::: {.notes}
-Kdy centrujeme: když by intercept jinak popisoval nesmysl. Callback L08: koeficient pohlaví u krabů platil pro délku krunýře 0 mm, tedy mimo data; po centrování by platil pro kraba průměrné délky.
+Odhalovat sloupec po sloupci. Změnu jednotek používáme při spojování dat z různých zdrojů nebo pro čitelnější koeficient (druhy na 100 km² místo na 1 km²). Kdy centrujeme: když by intercept jinak popisoval nesmysl; před centrováním popisoval neexistující ostrov s nulovou plochou. Callback L08: koeficient pohlaví u krabů platil pro délku krunýře 0 mm, tedy mimo data; po centrování by platil pro kraba průměrné délky. Kód modelu s centrovanou plochou je ve skriptech.
 :::
 
-## Jak daleko od průměru leží Fernandina?
+## z-skóre
 
 ```{r}
-#| label: spocitat-z-skore-fernandina
+#| label: spocitat-z-skore-fernandiny
 #| include: false
 fernandina <- data_ostrovy[data_ostrovy$ostrov == "Fernandina", ]
 
-prumer_vysky <- mean(data_ostrovy$nejvyssi_bod_m, na.rm = TRUE)
-sd_vysky <- sd(data_ostrovy$nejvyssi_bod_m, na.rm = TRUE)
-odchylka_vysky_fernandina <- fernandina$nejvyssi_bod_m - prumer_vysky
-z_vyska_fernandina <- odchylka_vysky_fernandina / sd_vysky
-```
+z_plocha_fernandina <-
+  (fernandina$plocha_km2 - prumer_plochy) / sd_plochy
 
-Nejvyšší bod Fernandiny [`r format_cz(fernandina$nejvyssi_bod_m, 0)` m]{.text-hgl-graphite} · průměr [`r format_cz(prumer_vysky, 1)` m]{.text-hgl-graphite} · SD [`r format_cz(sd_vysky, 1)` m]{.text-hgl-graphite}
-
-[**Spočítejte:** o kolik směrodatných odchylek leží Fernandina nad průměrem?]{.text-size-smaller}
-
-::: {.fragment}
-$$
-\text{z-skóre} = \frac{\text{hodnota} - \text{průměr}}{\text{SD}}
-= \frac{`r format_cz_math(fernandina$nejvyssi_bod_m, 0)` - `r format_cz_math(prumer_vysky, 1)`}{`r format_cz_math(sd_vysky, 1)`}
-= `r format_cz_math(z_vyska_fernandina, 2)`
-$$
-:::
-
-::: columns
-::: {.column width="48%" .fragment}
-```{r}
-#| label: spocitat-z-skore-vysky
-#| echo: true
-data_ostrovy$vyska_z <- as.numeric(
-  x = scale(x = data_ostrovy$nejvyssi_bod_m)
-)
-```
-:::
-::: {.column width="50%" .fragment}
-
-<br>
-
-Tomu se říká **z-skóre** (*z-score*). Z-skóre celé proměnné mají [průměr 0 a SD 1]{.text-hgl-indigo_velvet}; kladné znamená nad průměrem.
-:::
-:::
-
-::: {.notes}
-Callback L05: t-statistika měřila vzdálenost odhadu od nuly v počtu standardních chyb; z-skóre dělá totéž s jednou hodnotou. Průměr a SD výšky jsou z ostrovů, u nichž je výška známá. `as.numeric()` jen odstraní pomocné atributy, které `scale()` připojí.
-:::
-
-## Je Fernandina výjimečnější plochou, nebo výškou?
-
-```{r}
-#| label: spocitat-z-a-poradi-fernandiny
-#| include: false
-z_plocha_fernandina <- (fernandina$plocha_km2 - prumer_plochy) / sd_plochy
 poradi_plochy_fernandina <-
   rank(-data_ostrovy$plocha_km2)[data_ostrovy$ostrov == "Fernandina"]
-poradi_vysky_fernandina <-
-  rank(-data_ostrovy$nejvyssi_bod_m, na.last = "keep")[
-    data_ostrovy$ostrov == "Fernandina"
-  ]
+
+# The slide says: Fernandina is one of the largest islands, yet its area
+#   z-score lies within one SD of the mean
+stopifnot(
+  poradi_plochy_fernandina <= 3,
+  abs(z_plocha_fernandina) < 1
+)
 ```
 
-:::: {.layout-stack .layout-center-y}
-
-z-skóre plochy: [`r format_cz(z_plocha_fernandina, 2)`]{.text-hgl-orange} · z-skóre výšky: [`r format_cz(z_vyska_fernandina, 2)`]{.text-hgl-orange}
-
 ::: columns
-::: {.column width="32%"}
-::: {.card-question}
-**A** · výjimečnější výškou
-:::
-:::
-::: {.column width="32%"}
-::: {.card-question}
-**B** · výjimečnější plochou
-:::
-:::
-::: {.column width="32%"}
-::: {.card-question}
-**C** · [v obou]{.rn-circle-orange fragment-index=2}
-:::
-:::
-:::
+::: {.column width="42%" .text-size-smaller}
+**z-skóre** (*z-score*) měří vzdálenost od průměru v počtu směrodatných odchylek:
 
-::: {.fragment fragment-index=1}
-Z-skóre ukazují na A. Pořadí mezi ostrovy ale říká: plochou [`r poradi_plochy_fernandina`. největší]{.text-hgl-graphite}, výškou [`r poradi_vysky_fernandina`. nejvyšší]{.text-hgl-graphite} — výjimečná je v obou ohledech.
-:::
+$$
+\text{z-skóre} = \frac{\text{hodnota} - \text{průměr}}{\text{SD}}
+$$
 
-::: {.fragment fragment-index=3 .box-warning}
-**Z-skóre u šikmé veličiny klame.** Obrovská Isabela nafoukla SD plochy, takže i `r poradi_plochy_fernandina`. největší ostrov vypadá skoro průměrně.
-:::
+```{r}
+#| label: spocitat-z-skore-plochy
+#| echo: true
+data_ostrovy$plocha_z <- as.numeric(
+  x = scale(x = data_ostrovy$plocha_km2)
+)
+```
 
-::::
-
-::: {.notes}
-Podle z-skóre by studenti měli volit A; pořadí to vyvrátí. Z-skóre je užitečné hlavně u přibližně souměrných veličin, například při porovnání veličin v různých jednotkách nebo při skládání několika veličin do jednoho ukazatele.
+Z-skóre celé proměnné mají [průměr 0 a SD 1]{.text-hgl-indigo_velvet}.
 :::
-
-## Odstraní z-skóre šikmost?
-
-:::: {.layout-stack .layout-center-y}
-
-Plocha ostrovů je extrémně pravostranně šikmá. Bude histogram [z-skóre plochy]{.text-hgl-orange} souměrnější?
-
-::: columns
-::: {.column width="32%"}
-::: {.card-question}
-**A** · ano
-:::
-:::
-::: {.column width="32%"}
-::: {.card-question}
-**B** · trochu
-:::
-:::
-::: {.column width="32%"}
-::: {.card-question}
-**C** · [ne]{.rn-circle-orange fragment-index=2}
-:::
-:::
-:::
-
-::: {.fragment fragment-index=1}
+::: {.column width="56%" .fragment}
 ```{r}
 #| label: zobrazit-z-skore-plochy
 #| echo: false
-#| fig-height: 2.6
+#| fig-width: 6.2
+#| fig-height: 2.9
 #| fig-alt: "Dva histogramy se stejným extrémně pravostranně šikmým tvarem. Vlevo je osa v km², vpravo v jednotkách směrodatné odchylky kolem nuly."
-data_ostrovy$plocha_z <- as.numeric(scale(data_ostrovy$plocha_km2))
-
-vec_skaly_z <- c("Plocha (km²)", "z-skóre plochy")
-
-data_z_plocha <-
-  tibble::tibble(
-    skala = factor(
-      x = rep(x = vec_skaly_z, each = pocet_ostrovu),
-      levels = vec_skaly_z
-    ),
-    hodnota = c(data_ostrovy$plocha_km2, data_ostrovy$plocha_z)
-  )
-
-ggplot2::ggplot(data = data_z_plocha, mapping = ggplot2::aes(x = hodnota)) +
-  ggplot2::geom_histogram(bins = 15, fill = barva_data, colour = "white") +
-  ggplot2::facet_wrap(facets = ggplot2::vars(skala), scales = "free_x") +
-  ggplot2::scale_x_continuous(labels = function(x) format_cz(x, 0), n.breaks = 4) +
-  skala_y_pocty +
-  ggplot2::labs(x = NULL, y = "Počet ostrovů") +
-  theme_l10
+vykreslit_pred_po(
+  hodnoty_po = data_ostrovy$plocha_z,
+  popisek_po = "z-skóre plochy"
+)
 ```
+
+[Tvar se [nezměnil]{.text-hgl-graphite}. Fernandina, `r poradi_plochy_fernandina`. největší ostrov, má z-skóre plochy jen [`r format_cz(z_plocha_fernandina, 2)`]{.text-hgl-orange}: obrovská Isabela nafoukla SD.]{.text-size-smaller}
+:::
 :::
 
-::: {.fragment fragment-index=3 .box-rule}
+::: {.fragment .box-rule .text-size-smaller}
 Jednotky, centrování i z-skóre jsou **lineární transformace**: násobí a posouvají o stejné číslo. Tvar [nezmění]{.text-hgl-graphite}.
 :::
 
-::::
+::: {.notes}
+Callback L05: t-statistika měřila vzdálenost odhadu od nuly v počtu standardních chyb; z-skóre dělá totéž s jednou hodnotou. `as.numeric()` jen odstraní pomocné atributy, které `scale()` připojí. Z-skóre u šikmé veličiny klame: Fernandina je jedním z největších ostrovů, a přesto vypadá skoro průměrně. Z-skóre je užitečné hlavně u přibližně souměrných veličin a při porovnání proměnných v různých jednotkách (ve skriptech výška a plocha Fernandiny, rámeček „Z-skóre u šikmé veličiny klame“).
+:::
 
-## Jak logaritmus převádí násobky na stejné kroky?
+## Mocniny a desítkový logaritmus
+
+```{r}
+#| label: spocitat-exponent-isabely
+#| include: false
+ostrov_plocha_min <-
+  data_ostrovy$ostrov[which.min(data_ostrovy$plocha_km2)]
+
+exponent_isabely <- log10(plocha_max)
+vec_exponenty_deseti <- -2:4
+
+# The slide says: all areas lie between 10^-2 and 10^4, the smallest island
+#   sits on 10^-2 and the exponent of the largest island lies between 3 and 4
+stopifnot(
+  isTRUE(all.equal(plocha_min, 10^-2)),
+  plocha_max < 10^4,
+  exponent_isabely > 3,
+  exponent_isabely < 4,
+  sum(data_ostrovy$plocha_km2 == plocha_min) == 1
+)
+
+data_popisky_mocnin <-
+  data.frame(
+    plocha_km2 = c(plocha_min, plocha_max),
+    popisek = c(
+      paste0(ostrov_plocha_min, ": ", format_cz(plocha_min, 2), " km²"),
+      paste0(ostrov_plocha_max, ": ", format_cz(plocha_max, 0), " km²")
+    ),
+    zarovnani = c(0.2, 0.8)
+  )
+
+# Axis labels: the power of ten above its ordinary value
+vec_popisky_mocnin <-
+  parse(
+    text = paste0(
+      "atop(10^", vec_exponenty_deseti, ", \"",
+      vapply(
+        X = 10^vec_exponenty_deseti,
+        FUN = function(hodnota) {
+          format(
+            x = hodnota,
+            big.mark = " ",
+            decimal.mark = ",",
+            scientific = FALSE,
+            drop0trailing = TRUE,
+            trim = TRUE
+          )
+        },
+        FUN.VALUE = character(1)
+      ),
+      "\")"
+    )
+  )
+```
+
+```{r}
+#| label: zobrazit-plochy-na-mocninach-deseti
+#| echo: false
+#| fig-height: 2.25
+#| fig-alt: !expr 'paste0("Vodorovná osa s mocninami čísla 10 od 10 na minus druhou (0,01) po 10 na čtvrtou (10 000); každý dílek je desetkrát víc než předchozí. Šedé body jsou plochy ", pocet_ostrovu, " ostrovů, rozložené po celé ose. Oranžově jsou vyznačené nejmenší ostrov ", ostrov_plocha_min, " (", format_cz(plocha_min, 2), " km²) na 10 na minus druhou a ", ostrov_plocha_max, " (", format_cz(plocha_max, 0), " km²) mezi 10 na třetí a 10 na čtvrtou.")'
+ggplot2::ggplot(
+  data = data_ostrovy,
+  mapping = ggplot2::aes(x = plocha_km2, y = 0)
+) +
+  ggplot2::geom_hline(
+    yintercept = 0,
+    colour = barva_reference,
+    linewidth = 0.4
+  ) +
+  ggplot2::geom_point(colour = barva_data, size = 4.5, alpha = 0.6) +
+  ggplot2::geom_point(
+    data = data_popisky_mocnin,
+    colour = barva_fokus,
+    size = 5.5
+  ) +
+  ggplot2::geom_text(
+    data = data_popisky_mocnin,
+    mapping = ggplot2::aes(label = popisek, hjust = zarovnani),
+    vjust = -1.4,
+    size = 6.5,
+    colour = barva_reference
+  ) +
+  ggplot2::scale_x_log10(
+    breaks = 10^vec_exponenty_deseti,
+    labels = vec_popisky_mocnin,
+    limits = 10^c(-2.4, 4.4)
+  ) +
+  ggplot2::scale_y_continuous(limits = c(-0.3, 1)) +
+  ggplot2::labs(x = "Plocha ostrova (km²)", y = NULL) +
+  theme_l10 +
+  ggplot2::theme(
+    axis.text.x = ggplot2::element_text(size = 19),
+    axis.text.y = ggplot2::element_blank(),
+    axis.ticks.y = ggplot2::element_blank(),
+    panel.grid.major.y = ggplot2::element_blank(),
+    panel.grid.minor = ggplot2::element_blank()
+  )
+```
+
+::: columns
+::: {.column width="50%" .text-size-smaller}
+Mocnina zapisuje [opakované násobení]{.text-hgl-graphite}:
+
+- $10^{3} = 10 \times 10 \times 10 = \text{1 000}$
+- $10^{0} = 1$ a $10^{-1} = \text{0,1}$
+- $10^{\text{0,5}} \approx `r format_cz_math(10^0.5, 2)`$: exponent mezi 0 a 1 dá číslo [mezi 1 a 10]{.text-hgl-orange}
+- $10^{2} \times 10^{3} = 10^{2 + 3} = 10^{5}$: při násobení se exponenty sčítají
+:::
+::: {.column width="48%"}
+::: {.fragment .text-size-smaller}
+Plocha ostrova `r ostrov_plocha_max` leží mezi $10^{3}$ a $10^{4}$: $10^{`r format_cz_math(exponent_isabely, 2)`} \approx \text{`r format_cz(plocha_max, 0)`}$.
+
+Exponent, na který musíme umocnit 10, abychom dostali dané číslo, se nazývá **desítkový logaritmus** (*decimal logarithm*): $\log_{10}(\text{`r format_cz(plocha_max, 0)`}) \approx `r format_cz_math(exponent_isabely, 2)`$.
+:::
+:::
+:::
+
+::: {.notes}
+Callback L01: logaritmická osa, na které je každý dílek desetkrát víc. Mocnina je opakované násobení; $10^0 = 1$ (žádné násobení), záporný exponent znamená dělení. Exponent mezi 0 a 1 dává číslo mezi 1 a základem; budeme to potřebovat u násobku druhů. Desítkový logaritmus odpovídá na otázku „na kolikátou?“. Plochy ostrovů pokrývají asi `r format_cz(exponent_isabely + 2, 1)` řádu.
+:::
+
+## Přirozený logaritmus
+
+::: columns
+::: {.column width="52%" .text-size-smaller}
+Logaritmus o základu $e \approx `r format_cz_math(exp(1), 3)`$ je **přirozený logaritmus** (*natural logarithm*), $\ln$. V R je to `log()`; desítkový je `log10()` a `exp()` umocní e.
+
+```{r}
+#| label: spocitat-logaritmy-tisice
+#| echo: true
+#| collapse: true
+# Přirozený a desítkový logaritmus čísla 1 000
+log(x = 1000)
+log10(x = 1000)
+
+# exp() přirozený logaritmus zruší
+exp(x = log(x = 1000))
+```
+
+$\ln(x) = \ln(10) \cdot \log_{10}(x) \approx `r format_cz_math(log(10), 3)` \cdot \log_{10}(x)$: přechod mezi základy jen násobí stejným číslem, [mění měřítko, ne tvar]{.text-hgl-graphite}.
+:::
+::: {.column width="46%"}
+::: {.box-rule .text-size-smaller}
+**Tři pravidla pro logaritmy**
+
+1. $\ln(u \cdot v) = \ln(u) + \ln(v)$: násobení se mění na [sčítání]{.text-hgl-orange}.
+2. $\ln(u^{q}) = q \cdot \ln(u)$: mocnina se mění na [násobení]{.text-hgl-orange}.
+3. $\exp(\ln(u)) = u$ a opačně $\ln(e^{q}) = q$: mocnina a logaritmus téhož základu se navzájem [ruší]{.text-hgl-orange}.
+
+Pravidla platí pro $\ln$ i pro $\log_{10}$.
+:::
+
+::: {.fragment .text-size-smaller}
+**Příklady:**
+
+- $\ln(1) = 0$, protože $e^{0} = 1$
+- $\ln(e^{5}) = 5$ (pravidlo 3)
+- $\log_{10}(\text{2 000}) = \log_{10}(2) + 3 \approx `r format_cz_math(log10(2) + 3, 3)`$ (pravidlo 1)
+:::
+:::
+:::
+
+::: {.notes}
+Číslo e stačí znát jako konstantu asi `r format_cz(exp(1), 3)`. V R je `log()` přirozený logaritmus, `log10()` desítkový, `exp()` opak přirozeného logaritmu. Proč v modelech přirozený logaritmus: R ho počítá funkcí `log()` a zpět se převádí funkcí `exp()`; tvar rozdělení i kvalita modelu jsou s log10 stejné. Přechod mezi základy je lineární transformace (násobení stejným číslem `r format_cz(log(10), 3)`), proto ln i log10 dají stejný tvar rozdělení; v modelech používáme `log()`, `log10()` se hodí pro popis os. Symboly $u$ a $v$ jsou kladná čísla (například plochy), $q$ exponent. Pravidla 1 a 2 jsou pravidla pro mocniny přepsaná do řeči logaritmů a platí i pro $\log_{10}$; platí to i opačně, $\ln(\exp(q)) = q$. Pravidlo 1 využijeme hned na dalším snímku, pravidla 2 a 3 u násobku druhů.
+:::
+
+## Logaritmus převádí násobky na stejné kroky
 
 ::: columns
 ::: {.column width="46%"}
@@ -1635,13 +2650,11 @@ Jednotky, centrování i z-skóre jsou **lineární transformace**: násobí a p
 | 2 | `r format_cz(log(2), 3)` |
 | 4 | `r format_cz(log(4), 3)` |
 | 8 | `r format_cz(log(8), 3)` |
-| 16 | [?]{.text-hgl-orange} [`r format_cz(log(16), 3)`]{.fragment} |
-
-[**Odhadněte** poslední řádek bez kalkulačky.]{.text-size-smaller}
+| 16 | `r format_cz(log(16), 3)` |
 :::
 ::: {.column width="52%"}
 ::: {.fragment}
-Každé [zdvojnásobení]{.text-hgl-orange} přidá stejný krok [`r format_cz(log(2), 3)`]{.text-hgl-orange}. Logaritmus převádí [stejné poměry]{.text-hgl-orange} na [stejné rozdíly]{.text-hgl-orange}.
+Každé [zdvojnásobení]{.text-hgl-orange} přidá stejný krok [`r format_cz(log(2), 3)`]{.text-hgl-orange} (pravidlo 1). Logaritmus převádí [stejné poměry]{.text-hgl-orange} na [stejné rozdíly]{.text-hgl-orange}.
 :::
 
 ::: {.fragment}
@@ -1650,104 +2663,112 @@ Každé [zdvojnásobení]{.text-hgl-orange} přidá stejný krok [`r format_cz(l
 #| echo: true
 log(x = c(1, 2, 4, 8))
 
-exp(x = log(x = 8))
-
 log(x = 0)
 ```
 
-[`exp()` vrátí původní hodnotu. `log(0)` není konečné číslo: proměnné s nulami logaritmovat nelze.]{.text-size-smaller}
+[`log(0)` není konečné číslo: proměnné s nulami logaritmovat nelze.]{.text-size-smaller}
 :::
 :::
 :::
 
 ::: {.notes}
-Callback L01: logaritmická osa tehdy měnila jen rozestupy v grafu; teď logaritmus používáme na samotné hodnoty. `exp()` vrátí původní hodnotu. `log(0)` není konečné číslo: proměnné se skutečnými nulami (vzdálenost Santa Cruz k sobě, ostrov bez endemitů) logaritmovat nelze. V modelech používáme přirozený logaritmus `log()`; `log10()` se hodí pro popis os.
+Callback L01: logaritmická osa tehdy měnila jen rozestupy v grafu; teď logaritmus používáme na samotné hodnoty. `log(0)` není konečné číslo: proměnné se skutečnými nulami (vzdálenost Santa Cruz k sobě, ostrov bez endemitů) logaritmovat nelze.
 :::
 
-## Které histogramy plochy změní tvar?
-
-:::: {.layout-stack .layout-center-y}
-
-Stejnou plochu ostrovů zobrazíme na čtyřech škálách. Které histogramy budou vypadat [jinak než histogram v km²]{.text-hgl-orange}?
+## Logaritmus plochy ostrovů
 
 ::: columns
-::: {.column width="24%"}
-::: {.card-data}
-**km²**
-
-`plocha_km2`
-:::
-:::
-::: {.column width="24%"}
-::: {.card-question}
-**z-skóre**
-
-`scale(plocha_km2)`
-:::
-:::
-::: {.column width="24%"}
-::: {.card-question}
-**[odmocnina]{.rn-circle-orange}**
-
-`sqrt(plocha_km2)`
-:::
-:::
-::: {.column width="24%"}
-::: {.card-question}
-**[logaritmus]{.rn-circle-orange}**
-
-`log(plocha_km2)`
-:::
-:::
-:::
-
-[Hlasujte pro každou kartu zvlášť: změní tvar, nebo ne?]{.text-size-smaller}
-
-::::
-
-## Stejné ostrovy na čtyřech škálách
-
+::: {.column width="36%" .text-size-smaller}
 ```{r}
-#| label: zobrazit-ctyri-transformace
-#| echo: false
-#| fig-height: 4.4
-#| fig-alt: "Čtyři histogramy plochy ostrovů. Plocha v km² a z-skóre plochy mají stejný extrémně pravostranně šikmý tvar. Odmocnina plochy je stále pravostranně šikmá, ale méně. Logaritmus plochy je přibližně souměrný."
-vec_poradi_transformaci <- c("km²", "z-skóre", "odmocnina", "logaritmus")
-
-data_ctyri_transformace <-
-  tibble::tibble(
-    transformace = factor(
-      x = rep(x = vec_poradi_transformaci, each = pocet_ostrovu),
-      levels = vec_poradi_transformaci
-    ),
-    hodnota = c(
-      data_ostrovy$plocha_km2,
-      data_ostrovy$plocha_z,
-      sqrt(data_ostrovy$plocha_km2),
-      log(data_ostrovy$plocha_km2)
-    )
-  )
-
-ggplot2::ggplot(data = data_ctyri_transformace, mapping = ggplot2::aes(x = hodnota)) +
-  ggplot2::geom_histogram(bins = 12, fill = barva_data, colour = "white") +
-  ggplot2::facet_wrap(facets = ggplot2::vars(transformace), scales = "free_x", nrow = 1) +
-  skala_y_pocty +
-  ggplot2::scale_x_continuous(labels = function(x) format_cz(x, 0), n.breaks = 3) +
-  ggplot2::labs(x = "Hodnota po transformaci", y = "Počet ostrovů") +
-  theme_l10
+#| label: logaritmovat-plochu
+#| echo: true
+data_ostrovy$plocha_log <-
+  log(x = data_ostrovy$plocha_km2)
 ```
 
-::: incremental
-- z-skóre: [stejný tvar]{.text-hgl-graphite} jako km²;
-- odmocnina: šikmost [zmírní]{.text-hgl-orange}, ale neodstraní;
-- logaritmus: z extrémně šikmé plochy udělá [přibližně souměrné]{.text-hgl-orange} rozdělení. Takové veličině říkáme **log-normální**.
+Logaritmus [roztáhne malé hodnoty a stlačí velké]{.text-hgl-orange}: rozdíl mezi 1 a 10 km² je po logaritmu stejně velký jako mezi 1 000 a 10 000 km².
+:::
+::: {.column width="62%"}
+::: {.r-stack}
+```{r}
+#| label: zobrazit-plochu-pred-logaritmem
+#| echo: false
+#| fig-width: 6.6
+#| fig-height: 3.2
+#| fig-alt: "Vlevo histogram plochy v km² s extrémně dlouhým chvostem vpravo; místo vpravo je zatím prázdné."
+vykreslit_pred_po(
+  hodnoty_po = data_ostrovy$plocha_log,
+  popisek_po = "log(plocha)",
+  ukazat_po = FALSE
+)
+```
+
+::: {.fragment}
+```{r}
+#| label: zobrazit-logaritmus-plochy
+#| echo: false
+#| fig-width: 6.6
+#| fig-height: 3.2
+#| fig-alt: "Vlevo histogram plochy v km² s extrémně dlouhým chvostem vpravo, vpravo histogram logaritmu plochy, který je přibližně souměrný a rozprostřený po celé ose."
+vykreslit_pred_po(
+  hodnoty_po = data_ostrovy$plocha_log,
+  popisek_po = "log(plocha)"
+)
+```
+:::
+:::
+:::
+:::
+
+::: {.panel-question .text-size-smaller}
+**Odhadněte rukou:** Jaký tvar bude mít histogram logaritmu plochy? **A)** stejně šikmý; **B)** méně šikmý, ale stále šikmý; **C)** přibližně souměrný
+:::
+
+::: {.fragment .text-size-smaller}
+Z extrémně šikmé plochy je [přibližně souměrné]{.text-hgl-orange} rozdělení. Veličině, která je po zlogaritmování přibližně souměrná, říkáme **log-normální** (*log-normal*).
 :::
 
 ::: {.notes}
-Logaritmus roztáhne malé hodnoty a stlačí velké: rozdíl mezi 1 a 10 km² je stejně velký jako mezi 1 000 a 10 000 km². Malé ostrovy z prvního koše se rozprostřou přes celou osu. Log-normální = souměrné po zlogaritmování; typicky vzniká násobením (simulace populací).
+Hlasování rukou asi 30 s, pak odhalit histogram; správně C. Malé ostrovy z prvního koše se po logaritmu rozprostřou přes celou osu. Log-normální rozdělení typicky vzniká násobením (callback na simulaci populací na začátku přednášky). Logaritmus vyžaduje kladné hodnoty; to platí pro všechny plochy ostrovů.
 :::
 
-## Které transformace mění jen polohu a měřítko a které i tvar?
+## Odmocnina plochy ostrovů
+
+::: columns
+::: {.column width="36%" .text-size-smaller}
+```{r}
+#| label: odmocnit-plochu
+#| echo: true
+data_ostrovy$plocha_odmocnina <-
+  sqrt(x = data_ostrovy$plocha_km2)
+```
+
+Odmocnina stlačí velké hodnoty [méně než logaritmus]{.text-hgl-orange}.
+:::
+::: {.column width="62%"}
+```{r}
+#| label: zobrazit-odmocninu-plochy
+#| echo: false
+#| fig-width: 6.6
+#| fig-height: 3.2
+#| fig-alt: "Vlevo histogram plochy v km² s extrémně dlouhým chvostem vpravo, vpravo histogram odmocniny plochy, který je stále pravostranně šikmý, ale chvost je kratší."
+vykreslit_pred_po(
+  hodnoty_po = data_ostrovy$plocha_odmocnina,
+  popisek_po = "Odmocnina plochy"
+)
+```
+:::
+:::
+
+::: {.fragment .text-size-smaller}
+Šikmost [zmírní, ale neodstraní]{.text-hgl-orange}. Na rozdíl od logaritmu si poradí s nulou (`sqrt(0)` je 0), proto se hodí pro [mírně šikmé počty s nulami]{.text-hgl-orange}.
+:::
+
+::: {.notes}
+U ploch ostrovů odmocnina nestačí, šikmost je příliš silná. Odmocnina mění tvar slaběji než logaritmus; příklad z biologie (hmyz v pastech) je na snímku s galerií.
+:::
+
+## Přehled transformací
 
 ::: columns
 ::: {.column width="64%" .text-size-smaller}
@@ -1780,7 +2801,7 @@ Dlouhý chvost zkrátí jen transformace, která [mění tvar]{.text-hgl-orange}
 Ilustrace: lupa (změna jednotek, centrování, z-skóre) zvětší a posune obraz, ale dlouhý ocas zůstane; přemodelování (logaritmus, odmocnina) změní tvar. Logaritmus navíc mění i tvar vztahu mezi proměnnými — tím pokračuje další část.
 :::
 
-## Kde transformace v biologii pomáhají?
+## Transformace v biologii
 
 ```{r}
 #| label: nastavit-galerii-transformaci
@@ -1799,13 +2820,14 @@ vec_galerie <- c(
 
 ::: columns
 ::: {.column width="32%" .fragment}
-::: {.card-indigo .text-size-smaller}
-[Logaritmus · koncentrace]{.card-title}
+::: {.card-indigo .text-size-smaller style="text-align: center;"}
+[Logaritmus: koncentrace]{.card-title}
 
 ```{r}
 #| label: zobrazit-galerii-koncentrace
 #| echo: false
 #| out-width: "45%"
+#| out-extra: 'style="display: block; margin: 0 auto;"'
 #| fig-alt: "Zkumavky s roztoky hormonu, jejichž koncentrace se liší o několik řádů."
 include_optional_figure(data_source = vec_galerie[["koncentrace"]])
 ```
@@ -1814,13 +2836,14 @@ Hormony nebo toxiny se mezi vzorky liší [o řády]{.text-hgl-orange}.
 :::
 :::
 ::: {.column width="32%" .fragment}
-::: {.card-indigo .text-size-smaller}
-[Logaritmus · populace]{.card-title}
+::: {.card-indigo .text-size-smaller style="text-align: center;"}
+[Logaritmus: populace]{.card-title}
 
 ```{r}
 #| label: zobrazit-galerii-populace
 #| echo: false
 #| out-width: "45%"
+#| out-extra: 'style="display: block; margin: 0 auto;"'
 #| fig-alt: "Populace mšic na listu roste z několika jedinců na celou kolonii."
 include_optional_figure(data_source = vec_galerie[["populace"]])
 ```
@@ -1829,13 +2852,14 @@ Populace rostou [o procenta]{.text-hgl-orange}, ne o stejný počet.
 :::
 :::
 ::: {.column width="32%" .fragment}
-::: {.card-indigo .text-size-smaller}
-[Logaritmus · velikost těla]{.card-title}
+::: {.card-indigo .text-size-smaller style="text-align: center;"}
+[Logaritmus: velikost těla]{.card-title}
 
 ```{r}
 #| label: zobrazit-galerii-savci
 #| echo: false
 #| out-width: "45%"
+#| out-extra: 'style="display: block; margin: 0 auto;"'
 #| fig-alt: "Myš, kočka a slon vedle sebe ukazují obrovský rozsah hmotností savců."
 include_optional_figure(data_source = vec_galerie[["savci"]])
 ```
@@ -1849,13 +2873,14 @@ Hmotnosti savců od myši po slona se liší [o řády]{.text-hgl-orange}.
 
 ::: columns
 ::: {.column width="32%" .fragment}
-::: {.card-amethyst .text-size-smaller}
-[Odmocnina · počty s nulami]{.card-title}
+::: {.card-amethyst .text-size-smaller style="text-align: center;"}
+[Odmocnina: počty s nulami]{.card-title}
 
 ```{r}
 #| label: zobrazit-galerii-hmyz
 #| echo: false
 #| out-width: "45%"
+#| out-extra: 'style="display: block; margin: 0 auto;"'
 #| fig-alt: "Zemní pasti s různým počtem brouků, některé prázdné."
 include_optional_figure(data_source = vec_galerie[["hmyz"]])
 ```
@@ -1864,13 +2889,14 @@ Hmyz v pastech: mírná šikmost a [prázdné pasti]{.text-hgl-orange}.
 :::
 :::
 ::: {.column width="32%" .fragment}
-::: {.card-data .text-size-smaller}
-[z-skóre · gradient prostředí]{.card-title}
+::: {.card-data .text-size-smaller style="text-align: center;"}
+[z-skóre: gradient prostředí]{.card-title}
 
 ```{r}
 #| label: zobrazit-galerii-gradient
 #| echo: false
 #| out-width: "45%"
+#| out-extra: 'style="display: block; margin: 0 auto;"'
 #| fig-alt: "Lokality na svahu hory s teploměrem, dešťovým mrakem a výškovou značkou."
 include_optional_figure(data_source = vec_galerie[["gradient"]])
 ```
@@ -1879,13 +2905,14 @@ Teplota, srážky a výška [v různých jednotkách]{.text-hgl-graphite}.
 :::
 :::
 ::: {.column width="32%" .fragment}
-::: {.card-data .text-size-smaller}
-[Centrování · trend v čase]{.card-title}
+::: {.card-data .text-size-smaller style="text-align: center;"}
+[Centrování: trend v čase]{.card-title}
 
 ```{r}
 #| label: zobrazit-galerii-trend
 #| echo: false
 #| out-width: "45%"
+#| out-extra: 'style="display: block; margin: 0 auto;"'
 #| fig-alt: "Ornitolog počítá ptáky na stejném místě v řadě let."
 include_optional_figure(data_source = vec_galerie[["trend"]])
 ```
@@ -1901,55 +2928,6 @@ Intercept pro [první rok sledování]{.text-hgl-graphite}, ne pro rok 0.
 
 ::: {.notes}
 Příklady pocházejí z rámečků „Kdy používáme…“ ve skriptech. Fialové karty mění tvar silně (logaritmus), ametystová mírně (odmocnina), šedé jen polohu a měřítko. Kdy ne: proměnné s nulami nebo zápornými hodnotami logaritmovat nelze; pokud jsou residua v pořádku a biologické tvrzení je aditivní, transformace není potřeba.
-:::
-
-## Stejní savci v kilogramech a po logaritmu
-
-```{r}
-#| label: pripravit-savce
-#| include: false
-data_savci <- data.frame(hmotnost_kg = ggplot2::msleep$bodywt)
-pocet_savcu <- nrow(data_savci)
-pocet_odlehlych_kg <- length(grDevices::boxplot.stats(data_savci$hmotnost_kg)$out)
-pocet_odlehlych_log <- length(grDevices::boxplot.stats(log(data_savci$hmotnost_kg))$out)
-```
-
-```{r}
-#| label: zobrazit-savce
-#| echo: false
-#| fig-height: 3.8
-#| fig-alt: "Dva histogramy tělesné hmotnosti savců. V kilogramech jsou téměř všechny druhy v prvním koši a několik obřích druhů tvoří dlouhý chvost vpravo. Po logaritmu jsou druhy rozložené přibližně souměrně."
-vec_skaly_savci <- c("Hmotnost (kg)", "Logaritmus hmotnosti")
-
-data_savci_dve_skaly <- data.frame(
-  skala = factor(
-    x = rep(x = vec_skaly_savci, each = pocet_savcu),
-    levels = vec_skaly_savci
-  ),
-  hodnota = c(data_savci$hmotnost_kg, log(data_savci$hmotnost_kg))
-)
-
-ggplot2::ggplot(data = data_savci_dve_skaly, mapping = ggplot2::aes(x = hodnota)) +
-  ggplot2::geom_histogram(bins = 15, fill = barva_data, colour = "white") +
-  ggplot2::facet_wrap(facets = ggplot2::vars(skala), scales = "free_x") +
-  ggplot2::scale_x_continuous(labels = function(x) format_cz(x, 0), n.breaks = 4) +
-  skala_y_pocty +
-  ggplot2::labs(x = NULL, y = "Počet druhů savců") +
-  theme_l10
-```
-
-::: {.panel-question .text-size-smaller}
-**Ve dvojici:** V první lekci krabicový graf označil `r pocet_odlehlych_kg` druhů jako možná odlehlé. Kolik jich bude po logaritmu?
-:::
-
-::: {.fragment .text-size-smaller}
-Po logaritmu [`r pocet_odlehlych_log`]{.text-hgl-orange}. Největší savci leželi jen v [dlouhém chvostu]{.text-hgl-orange} šikmého rozdělení — co je odlehlé, záleží na škále.
-:::
-
-[Data: `ggplot2::msleep` (`r pocet_savcu` druhů savců), stejná jako v první lekci]{.footer}
-
-::: {.notes}
-Krabicový graf v L01 počítal hranice odlehlých pozorování v kilogramech. Po logaritmu žádný druh za vousy neleží: velcí savci jsou skutečně velcí, ale na násobné škále, na které se velikost organismů mění, tolik nevybočují.
 :::
 
 # Tvar vztahu
@@ -2006,8 +2984,8 @@ Odpověď nechte na další snímek: vynásobení plochy určitým číslem vyn�
 
 ::: columns
 ::: {.column width="32%"}
-::: {.card-indigo .text-size-smaller}
-[A · Přímka]{.card-title}
+::: {.card-indigo}
+[A: Přímka]{.card-title}
 
 Každý další km² přidá [stejný počet]{.text-hgl-indigo_velvet} druhů.
 
@@ -2015,8 +2993,8 @@ Každý další km² přidá [stejný počet]{.text-hgl-indigo_velvet} druhů.
 :::
 :::
 ::: {.column width="32%"}
-::: {.card-indigo .text-size-smaller}
-[B · Logaritmus plochy]{.card-title}
+::: {.card-indigo}
+[B: Logaritmus plochy]{.card-title}
 
 Každé zdvojnásobení plochy přidá [stejný počet]{.text-hgl-indigo_velvet} druhů.
 
@@ -2024,20 +3002,20 @@ Každé zdvojnásobení plochy přidá [stejný počet]{.text-hgl-indigo_velvet}
 :::
 :::
 ::: {.column width="32%"}
-::: {.card-indigo .text-size-smaller}
-[C · Mocninný vztah]{.card-title}
+::: {.card-indigo}
+[C: Mocninný vztah]{.card-title}
 
-Každé zdvojnásobení plochy [vynásobí]{.text-hgl-indigo_velvet} počet druhů stejným číslem.
+Každé zdvojnásobení plochy [vynásobí]{.text-hgl-indigo_velvet} počet druhů stejným číslem. Říkáme tomu **mocninný vztah** (*power law*).
 
-[`log(pocet_druhu) ~ log(plocha_km2)` · *power law*]{.fragment}
+[`log(pocet_druhu) ~ log(plocha_km2)`]{.fragment}
 :::
 :::
 :::
 
 ::: columns
 ::: {.column width="32%"}
-::: {.card-indigo .text-size-smaller}
-[D · Kvadratický člen]{.card-title}
+::: {.card-indigo}
+[D: Kvadratický člen]{.card-title}
 
 Počet druhů roste [stále pomaleji]{.text-hgl-indigo_velvet}, případně se pak obrátí.
 
@@ -2045,8 +3023,8 @@ Počet druhů roste [stále pomaleji]{.text-hgl-indigo_velvet}, případně se p
 :::
 :::
 ::: {.column width="32%"}
-::: {.card-indigo .text-size-smaller}
-[E · Logaritmus odezvy]{.card-title}
+::: {.card-indigo}
+[E: Logaritmus odezvy]{.card-title}
 
 Každý další km² zvýší počet druhů o [stejné procento]{.text-hgl-indigo_velvet}.
 
@@ -2064,7 +3042,7 @@ Sadu kandidátů určíme [předem]{.text-hgl-orange} — z biologie, ne z výsl
 :::
 
 ::: {.notes}
-Přímka na logaritmických osách z minulého snímku je kandidát C. A: první km² malého ostrova přidá stejně druhů jako tisící km² velkého. D: parabola musí po vrcholu klesat. E: zrychlující růst, u největších ostrovů obrovské počty druhů. B a C popisují zpomalující růst pomocí násobků plochy.
+Kandidáti A–E jsou nová sada pro ostrovy; nejsou to kandidáti z minulé lekce (tam šlo o pět modelů výšky stromů). Přímka na logaritmických osách z minulého snímku je kandidát C. A: první km² malého ostrova přidá stejně druhů jako tisící km² velkého. D: parabola musí po vrcholu klesat. E: zrychlující růst, u největších ostrovů obrovské počty druhů. B a C popisují zpomalující růst pomocí násobků plochy.
 :::
 
 ## Všech pět kandidátů odhadne funkce `lm()`
@@ -2126,11 +3104,11 @@ mod_e_log_odezvy <- lm(
 #| label: spocitat-krivky-kandidatu
 #| include: false
 vec_poradi_kandidatu <- c(
-  "A · Přímka",
-  "B · Logaritmus plochy",
-  "C · Mocninný vztah",
-  "D · Kvadratický člen",
-  "E · Logaritmus odezvy"
+  "A: Přímka",
+  "B: Logaritmus plochy",
+  "C: Mocninný vztah",
+  "D: Kvadratický člen",
+  "E: Logaritmus odezvy"
 )
 
 data_mrizka_plochy <-
@@ -2182,11 +3160,11 @@ ggplot2::ggplot(
 ```
 
 ::: {.panel-question}
-**Ve dvojici:** Která křivka tvrdí o ostrovech něco, co by biolog nepřijal?
+**Ve dvojici:** Podle které křivky by největší ostrov měl méně druhů než menší ostrovy?
 :::
 
 ::: {.notes}
-Odhady C a E jsou převedené zpět na počet druhů funkcí `exp()`, aby všech pět kandidátů leželo na stejných osách. Body i osy jsou ve všech panelech stejné jako na prvním grafu s přímkou.
+Odpověď: D. Parabola po svém vrcholu klesá, takže ostrovy větší než vrchol by měly méně druhů; na dalším snímku se ptáme, zda to dává biologický smysl. Kdo zmíní E (téměř plochá a u největších ostrovů prudce stoupá) nebo A (každý km² přidá stejně druhů u malého i velkého ostrova), má také pravdu, že tyto tvary jsou biologicky nepravděpodobné. Odhady C a E jsou převedené zpět na počet druhů funkcí `exp()`, aby všech pět kandidátů leželo na stejných osách. Body i osy jsou ve všech panelech stejné jako na prvním grafu s přímkou.
 :::
 
 ## Proč by měl větší ostrov mít méně druhů?
@@ -2265,6 +3243,9 @@ Biologický důvod, proč by větší ostrov měl mít méně druhů, nemáme. I
 #| include: false
 aic_c <- AIC(object = mod_c_mocninny)
 aic_d <- AIC(object = mod_d_kvadraticky)
+
+# Option A on the slide says that the AIC of C is lower than that of D
+stopifnot(aic_c < aic_d)
 ```
 
 :::: {.layout-stack .layout-center-y}
@@ -2272,34 +3253,34 @@ aic_d <- AIC(object = mod_d_kvadraticky)
 ::: {.box-question}
 [Je mocninný vztah C podle AIC mnohem lepší než kvadratický člen D?]{.text-size-heading .text-bold}
 
-D · odezva `pocet_druhu` · AIC [`r format_cz(aic_d, 1)`]{.text-hgl-indigo_velvet}
+D: odezva `pocet_druhu`; AIC [`r format_cz(aic_d, 1)`]{.text-hgl-indigo_velvet}
 
-C · odezva `log(pocet_druhu)` · AIC [`r format_cz(aic_c, 1)`]{.text-hgl-indigo_velvet}
+C: odezva `log(pocet_druhu)`; AIC [`r format_cz(aic_c, 1)`]{.text-hgl-indigo_velvet}
 :::
 
 ::: columns
-::: {.column width="24%"}
+::: {.column width="23%"}
 ::: {.card-question}
 **A**
 
 Ano, AIC modelu C je o `r format_cz(aic_d - aic_c, 0)` nižší, takže C popisuje ostrovy mnohem lépe.
 :::
 :::
-::: {.column width="24%"}
+::: {.column width="23%"}
 ::: {.card-question}
 **B**
 
 [Ne, každý z modelů modeluje jinou odezvu, takže jejich AIC porovnat nelze.]{.rn-circle-orange}
 :::
 :::
-::: {.column width="24%"}
+::: {.column width="23%"}
 ::: {.card-question}
 **C**
 
 Ano, protože mocninný vztah má méně koeficientů, a proto nižší AIC.
 :::
 :::
-::: {.column width="24%"}
+::: {.column width="27%"}
 ::: {.card-question}
 **D**
 
@@ -2312,7 +3293,7 @@ Ne, protože AIC nelze porovnat mezi žádnými dvěma modely, ani se stejnou od
 Přesvědčte souseda, proč jste vybrali svoji možnost.
 :::
 
-::: {.fragment}
+::: {.fragment .text-size-smaller}
 Pravidlo z minulé lekce: AIC porovnáváme jen u modelů se [stejnou odezvou]{.text-hgl-orange} na stejných pozorováních. Logaritmus stlačí velké hodnoty, takže residua C jsou čísla na úplně jiné škále.
 :::
 
@@ -2330,42 +3311,201 @@ Odpověď B. Rozdíl vypadá obrovsky, ale nic neříká. Stejné omezení plat�
 aic_a <- AIC(object = mod_a_primka)
 aic_b <- AIC(object = mod_b_log_plochy)
 aic_e <- AIC(object = mod_e_log_odezvy)
+
+# Delta AIC from the previous lesson: AIC minus the lowest AIC, computed
+# within each response group only
+vec_aic_pocet <- c(a = aic_a, b = aic_b, d = aic_d)
+vec_delta_pocet <- vec_aic_pocet - min(vec_aic_pocet)
+
+vec_aic_logaritmus <- c(e = aic_e, c = aic_c)
+vec_delta_logaritmus <- vec_aic_logaritmus - min(vec_aic_logaritmus)
+
+# Adjusted R2 compared within each table only, as AIC
+vec_r2_adj_kandidatu <-
+  vapply(
+    X = list(
+      a = mod_a_primka,
+      b = mod_b_log_plochy,
+      c = mod_c_mocninny,
+      d = mod_d_kvadraticky,
+      e = mod_e_log_odezvy
+    ),
+    FUN = function(model) summary(model)$adj.r.squared,
+    FUN.VALUE = numeric(1)
+  )
+
+# The slide says: adjusted R2 of D and C look alike although they describe
+#   different responses; within each table the order matches AIC
+stopifnot(
+  abs(vec_r2_adj_kandidatu[["d"]] - vec_r2_adj_kandidatu[["c"]]) < 0.05,
+  identical(names(which.max(vec_r2_adj_kandidatu[c("a", "b", "d")])), "d"),
+  identical(names(which.max(vec_r2_adj_kandidatu[c("e", "c")])), "c")
+)
+
+# The warning box names D as the lowest AIC among the count models, and the
+# notes name C as clearly better than E among the logarithm models
+stopifnot(
+  identical(names(which.min(vec_aic_pocet)), "d"),
+  identical(names(which.min(vec_aic_logaritmus)), "c")
+)
 ```
 
 ::: columns
 ::: {.column width="48%"}
-::: {.panel-data}
+::: {.panel-data .text-size-smaller}
 [Odezva: počet druhů]{.panel-title}
 
-| Kandidát | AIC |
-|---|---|
-| A · Přímka | `r format_cz(aic_a, 1)` |
-| B · Logaritmus plochy | `r format_cz(aic_b, 1)` |
-| D · Kvadratický člen | [`r format_cz(aic_d, 1)`]{.text-hgl-indigo_velvet} |
+| Kandidát | AIC | ΔAIC | adj. R² |
+|:------------------------------|--------:|--------:|----------:|
+| A: Přímka | `r format_cz(aic_a, 1)` | `r format_cz(vec_delta_pocet[["a"]], 1)` | `r format_cz(vec_r2_adj_kandidatu[["a"]], 2)` |
+| B: Logaritmus plochy | `r format_cz(aic_b, 1)` | `r format_cz(vec_delta_pocet[["b"]], 1)` | `r format_cz(vec_r2_adj_kandidatu[["b"]], 2)` |
+| D: Kvadratický člen | [`r format_cz(aic_d, 1)`]{.text-hgl-indigo_velvet} | [`r format_cz(vec_delta_pocet[["d"]], 1)`]{.text-hgl-indigo_velvet} | [`r format_cz(vec_r2_adj_kandidatu[["d"]], 2)`]{.text-hgl-indigo_velvet} |
 :::
 :::
 ::: {.column width="48%"}
-::: {.panel-data}
+::: {.panel-data .text-size-smaller}
 [Odezva: logaritmus počtu druhů]{.panel-title}
 
-| Kandidát | AIC |
-|---|---|
-| E · Logaritmus odezvy | `r format_cz(aic_e, 1)` |
-| C · Mocninný vztah | [`r format_cz(aic_c, 1)`]{.text-hgl-indigo_velvet} |
+| Kandidát | AIC | ΔAIC | adj. R² |
+|:------------------------------|--------:|--------:|----------:|
+| E: Logaritmus odezvy | `r format_cz(aic_e, 1)` | `r format_cz(vec_delta_logaritmus[["e"]], 1)` | `r format_cz(vec_r2_adj_kandidatu[["e"]], 2)` |
+| C: Mocninný vztah | [`r format_cz(aic_c, 1)`]{.text-hgl-indigo_velvet} | [`r format_cz(vec_delta_logaritmus[["c"]], 1)`]{.text-hgl-indigo_velvet} | [`r format_cz(vec_r2_adj_kandidatu[["c"]], 2)`]{.text-hgl-indigo_velvet} |
 :::
 :::
 :::
+
+[ΔAIC = AIC − nejnižší AIC v téže tabulce; adj. R² = adjustované R²]{.text-size-tiny}
 
 ::: {.fragment .box-warning}
 Mezi modely pro počet druhů má nejnižší AIC [kvadratický člen D]{.text-hgl-orange} — křivka, kterou jsme odmítli kvůli jejímu tvaru. Nejnižší AIC [neznamená biologicky obhajitelný model]{.text-hgl-orange}; rozhoduje i biologie a residua.
 :::
 
 ::: {.fragment .text-size-smaller}
-A co R²? Ani to tabulky nespojí: R² modelu D je podíl variability [počtu druhů]{.text-hgl-orange}, R² modelu C podíl variability [jeho logaritmu]{.text-hgl-orange}. Napříč škálami porovnáváme [křivky na původních osách a vzory v residuích]{.text-hgl-indigo_velvet} (ne jejich velikost).
+Adjustované R² D a C vypadají podobně, ale tabulky nespojí: u D jde o variabilitu [počtu druhů]{.text-hgl-orange}, u C [jeho logaritmu]{.text-hgl-orange}. Napříč tabulkami porovnáváme [křivky a residua]{.text-hgl-indigo_velvet}.
 :::
 
 ::: {.notes}
-Každou tabulku porovnáváme jen uvnitř. Ve skupině s logaritmem odezvy vychází mocninný vztah C mnohem lépe než E. Kontrola ze skript: přidat k C kvadratický člen logaritmu plochy nepomůže (AIC vzroste).
+Každou tabulku porovnáváme jen uvnitř; ΔAIC počítáme jako v minulé lekci (AIC mínus nejnižší AIC), ale zvlášť v každé tabulce. Adjustované R² dává uvnitř obou tabulek stejné pořadí nejlepšího modelu jako AIC. Kdybychom R² modelu C spočítali pro počet druhů (z hodnot převedených zpět funkcí `exp()`), vyšlo by jiné číslo než R² pro logaritmus; proto hodnoty z různých tabulek neporovnáváme. Ve skupině s logaritmem odezvy vychází mocninný vztah C mnohem lépe než E. Kontrola ze skript: přidat k C kvadratický člen logaritmu plochy nepomůže (AIC vzroste).
+:::
+
+## Najdete skutečná residua mocninného vztahu?
+
+```{r}
+#| label: simulovat-sestavu-mocninneho-vztahu
+#| include: false
+set.seed(seed = 900723)
+
+# Panel position is drawn before the simulation, so that it differs from
+#   the lineup of the line
+pozice_skutecnych_mocninny <-
+  sample(x = 10, size = 1)
+
+# 9 data sets model C describes exactly, each refitted with model C
+data_simulace_mocninny <-
+  simulate(object = mod_c_mocninny, nsim = 9)
+
+list_sestava_mocninny <-
+  purrr::map(
+    .x = data_simulace_mocninny,
+    .f = function(vec_simulovany_log_druhu) {
+      mod_simulace <-
+        lm(
+          formula = vec_simulovany_log_druhu ~ log(plocha_km2),
+          data = data_ostrovy
+        )
+      data.frame(residuum = residuals(object = mod_simulace))
+    }
+  )
+
+list_sestava_mocninny <-
+  append(
+    x = list_sestava_mocninny,
+    values = list(
+      data.frame(residuum = residuals(object = mod_c_mocninny))
+    ),
+    after = pozice_skutecnych_mocninny - 1
+  )
+
+data_sestava_mocninny <-
+  purrr::imap(
+    .x = unname(list_sestava_mocninny),
+    .f = ~ dplyr::mutate(.x, panel = .y)
+  ) |>
+  dplyr::bind_rows()
+
+# How closely each panel follows a straight Q-Q line (1 = perfectly)
+vec_shoda_qq <-
+  purrr::map_dbl(
+    .x = list_sestava_mocninny,
+    .f = ~ cor(sort(.x$residuum), qnorm(ppoints(nrow(.x))))
+  )
+
+vec_p_shapiro_sestava <-
+  purrr::map_dbl(
+    .x = list_sestava_mocninny,
+    .f = ~ shapiro.test(.x$residuum)$p.value
+  )
+
+pocet_simulaci_p_pod <-
+  sum(vec_p_shapiro_sestava[-pozice_skutecnych_mocninny] < 0.05)
+
+# The slide says: 10 panels; the real panel does not stand out (it is not
+#   among the three panels furthest from a straight line) and lies
+#   elsewhere than in the lineup of the line; the notes say at least one
+#   simulated panel has p < 0.05
+stopifnot(
+  length(list_sestava_mocninny) == 10,
+  rank(vec_shoda_qq)[pozice_skutecnych_mocninny] > 3,
+  pozice_skutecnych_mocninny != pozice_skutecnych_primka,
+  pocet_simulaci_p_pod >= 1
+)
+```
+
+```{r}
+#| label: zobrazit-sestavu-mocninneho-vztahu
+#| echo: false
+#| fig-width: 14
+#| fig-height: 4.4
+#| fig-alt: "Deset očíslovaných Q–Q grafů residuí se stejnými osami. Ve všech panelech leží body blízko přímky a na koncích od ní odbočují, v každém panelu trochu jinak."
+ggplot2::ggplot(
+  data = data_sestava_mocninny,
+  mapping = ggplot2::aes(sample = residuum)
+) +
+  ggplot2::stat_qq_line(
+    colour = barva_reference,
+    linetype = "dashed",
+    linewidth = 0.8
+  ) +
+  ggplot2::stat_qq(colour = barva_data, size = 2.4, alpha = 0.9) +
+  ggplot2::facet_wrap(facets = ggplot2::vars(panel), nrow = 2) +
+  ggplot2::labs(x = "Teoretický kvantil", y = "Residuum (log)") +
+  theme_l10 +
+  ggplot2::theme(
+    axis.text = ggplot2::element_blank(),
+    axis.ticks = ggplot2::element_blank(),
+    panel.grid = ggplot2::element_blank(),
+    strip.text = ggplot2::element_text(
+      size = 16,
+      margin = ggplot2::margin(1, 0, 1, 0)
+    ),
+    panel.spacing = ggplot2::unit(0.4, "lines")
+  )
+```
+
+::: {.panel-question .text-size-smaller}
+**Ve dvojici:** Jeden Q–Q graf patří skutečným residuím modelu C, ostatní modelu C na simulovaných datech. Který?
+:::
+
+::: {.fragment .text-size-smaller}
+Skutečná residua: [panel `r pozice_skutecnych_mocninny`]{.text-hgl-orange}. Mezi simulacemi nevyčnívají.
+:::
+
+::: {.fragment .takeaway-strip .text-size-smaller}
+U `r pocet_ostrovu` ostrovů kolísají konce Q–Q grafu i u modelu, který předpoklady splňuje. Hledáme [soustavný vzor]{.text-hgl-orange}, ne jednotlivé body.
+:::
+
+::: {.notes}
+Simulace z modelu C: logaritmus počtu druhů = odhadnutá hodnota + náhodná odchylka z normálního rozdělení, znovu proložit modelem C. Kdo panel našel, mohl mít štěstí (1 z 10). Shapiro–Wilkův test by u `r pocet_simulaci_p_pod` z 9 simulovaných souborů vrátil p < 0,05, ačkoli pocházejí z normálního rozdělení (callback na varování u snímku „Co přidá test normality residuí?“). Asi 2–3 minuty.
 :::
 
 ## Pomohl logaritmus také residuím?
@@ -2373,77 +3513,41 @@ Každou tabulku porovnáváme jen uvnitř. Ve skupině s logaritmem odezvy vych�
 ```{r}
 #| label: ulozit-diagnostiku-mocninneho-vztahu
 #| include: false
-cook_max_mocninny <- max(cooks.distance(model = mod_c_mocninny))
+vec_cook_mocninny <- cooks.distance(model = mod_c_mocninny)
+cook_max_mocninny <- max(vec_cook_mocninny)
+pocet_nad_hranici_mocninny <- sum(vec_cook_mocninny > hranice_cook)
+
+p_shapiro_mocninny <-
+  stats::shapiro.test(x = residuals(object = mod_c_mocninny))$p.value
+
+# The slide says: the test does not reject normality, only one island
+#   exceeds the 4/n line and only barely, and no island comes near 1
+stopifnot(
+  p_shapiro_mocninny > 0.05,
+  pocet_nad_hranici_mocninny == 1,
+  cook_max_mocninny < 2 * hranice_cook,
+  cook_max_mocninny < 1
+)
 ```
 
 ```{r}
 #| label: zobrazit-diagnostiku-mocninneho-vztahu
 #| echo: false
-#| fig-height: 4
+#| fig-height: 3.4
 #| fig-alt: "Tři diagnostické grafy mocninného vztahu. Residua tvoří přibližně stejně široký vodorovný pás kolem nuly, histogram je přibližně souměrný a body Q–Q grafu leží blízko přímky."
 vykreslit_diagnostiku(model = mod_c_mocninny, popisek_residua = "Residuum (log)")
 ```
 
-::: {.panel-question}
-**Ve dvojici:** Co se změnilo proti residuím přímky?
+::: {.panel-question .text-size-smaller}
+**Ve dvojici:** Projde mocninný vztah pěti kontrolami? Porovnejte s residui přímky.
 :::
 
 ::: {.fragment .text-size-smaller}
-Pás bez [oblouku]{.text-hgl-orange} i [rostoucího rozptylu]{.text-hgl-orange} · Q–Q graf blízko přímky · největší Cookova vzdálenost [`r format_cz(cook_max_mocninny, 2)`]{.text-hgl-indigo_velvet} místo `r format_cz(cook_max_primka, 1)`. S `r pocet_ostrovu` ostrovy čteme opatrně, ale všechny grafy ukazují stejným směrem.
+**Tvar:** pás bez [oblouku]{.text-hgl-orange}. **Nezávislost:** z grafů [nepoznáme]{.text-hgl-orange}. **Rozptyl:** vějíř zmizel. **Normalita:** Q–Q graf blízko přímky, test odchylku neprokázal (p = `r format_cz(p_shapiro_mocninny, 2)`), u `r pocet_ostrovu` ostrovů ale čteme opatrně. **Vliv:** největší Cookova vzdálenost [`r format_cz(cook_max_mocninny, 2)`]{.text-hgl-indigo_velvet} místo `r format_cz(cook_max_primka, 1)`, hranici 4/n (`r format_cz(hranice_cook, 2)`) jen těsně překračuje jediný ostrov.
 :::
 
 ::: {.notes}
-Vějíř zmizel, protože logaritmus převádí stejné relativní rozptýlení na stejné absolutní. Callback L06: diagnostický graf není automatický příkaz k transformaci; zde transformujeme proto, že biologie předpovídá násobné změny.
-:::
-
-## Může být odezva šikmá, a residua přesto v pořádku?
-
-::: columns
-::: {.column width="48%"}
-```{r}
-#| label: zobrazit-sikmou-odezvu
-#| echo: false
-#| fig-width: 6
-#| fig-height: 3.8
-#| fig-alt: "Histogram počtu druhů s dlouhým chvostem vpravo."
-graf_hist_druhy +
-  ggplot2::labs(title = "Odezva: počet druhů")
-```
-
-[Odezva má [dlouhý chvost vpravo]{.text-hgl-orange}.]{.text-size-smaller}
-:::
-::: {.column width="48%"}
-```{r}
-#| label: zobrazit-qq-modelu-b
-#| echo: false
-#| fig-width: 6
-#| fig-height: 3.8
-#| fig-alt: "Q–Q graf residuí kandidáta B; body leží blízko přerušované přímky."
-ggplot2::ggplot(
-  data = data.frame(residuum = residuals(object = mod_b_log_plochy)),
-  mapping = ggplot2::aes(sample = residuum)
-) +
-  ggplot2::stat_qq(colour = barva_data, size = 2.8) +
-  ggplot2::stat_qq_line(colour = barva_reference, linetype = "dashed", linewidth = 1) +
-  ggplot2::labs(
-    x = "Teoretický kvantil normálního rozdělení",
-    y = "Residuum (druhy)",
-    title = "Residua kandidáta B (logaritmus plochy)"
-  ) +
-  theme_l10 +
-  ggplot2::theme(plot.title = ggplot2::element_text(size = 17))
-```
-
-[Residua B leží [blízko přímky]{.text-hgl-graphite}.]{.text-size-smaller}
-:::
-:::
-
-::: {.fragment .takeaway-strip}
-Šikmost odezvy z velké části vysvětlil šikmý prediktor. Předpoklad se týká [residuí]{.text-hgl-orange}, ne samotné odezvy.
-:::
-
-::: {.notes}
-Návrat k MCQ „Co musí mít přibližně normální rozdělení?“. Kandidáta B přesto nevybíráme. Lepším modelem to B nedělá: jeho residua se směrem doprava rozšiřují (vidět v panelu B na snímku s kandidátními křivkami a ve skriptech).
+Q–Q graf vpravo je skutečný panel `r pozice_skutecnych_mocninny` z minulého snímku. Vějíř zmizel, protože logaritmus převádí stejné relativní rozptýlení na stejné absolutní. Callback L06: diagnostický graf není automatický příkaz k transformaci; zde transformujeme proto, že z biologie plynou násobné změny.
 :::
 
 # Interpretace po transformaci
@@ -2460,17 +3564,34 @@ exponent_dolni <- tidy_mocninny$conf.low[tidy_mocninny$term == "log(plocha_km2)"
 exponent_horni <- tidy_mocninny$conf.high[tidy_mocninny$term == "log(plocha_km2)"]
 
 stopifnot(isTRUE(all.equal(exponent, coef(mod_c_mocninny)[["log(plocha_km2)"]])))
+
+# The slide says: the exponent lies between 0 and 1, so the multiplier for a
+#   doubled area lies between 1 and 2
+stopifnot(exponent > 0, exponent < 1)
+
+# Rows follow the R coefficient order, which the labels beta_0 and beta_1
+# below rely on
+stopifnot(
+  identical(tidy_mocninny$term, c("(Intercept)", "log(plocha_km2)"))
+)
+
+# Ecological form S = c * A^z used in the notes: c = exp(beta_0), z = beta_1
+konstanta_c <- exp(tidy_mocninny$estimate[1])
 ```
 
 ::: columns
-::: {.column width="50%" .text-size-smaller}
+::: {.column width="56%" .text-size-smaller}
 ```{r}
 #| label: tabulka-koeficientu-mocninneho-vztahu
 #| echo: false
 knitr::kable(
   x = data.frame(
-    Člen = c("intercept", "log(plocha)"),
+    Koeficient = c(
+      "$\\hat\\beta_0$ `(Intercept)`",
+      "$\\hat\\beta_1$ `log(plocha_km2)`"
+    ),
     Odhad = format_cz(tidy_mocninny$estimate, 3),
+    SE = format_cz(tidy_mocninny$std.error, 3),
     `95% interval` = paste0(
       format_cz(tidy_mocninny$conf.low, 2),
       " až ",
@@ -2478,23 +3599,27 @@ knitr::kable(
     ),
     check.names = FALSE
   ),
-  align = "lrr"
+  align = "lrrr"
 )
 ```
 
-[`log(pocet_druhu) ~ log(plocha_km2)`]{.text-size-smaller}
-:::
-::: {.column width="48%"}
-$$
-\text{násobek druhů} = \text{násobek plochy}^{\,\text{sklon}}
-$$
+[`log(pocet_druhu) ~ log(plocha_km2)`; ln je v R funkce `log()`]{.text-size-smaller}
 
+$$
+\ln(\text{počet druhů}) = \hat\beta_0 + \hat\beta_1 \cdot \ln(\text{plocha})
+$$
+:::
+::: {.column width="42%"}
 ::: {.fragment}
 $$
-2^{\,`r format_cz_math(exponent, 3)`} = `r format_cz_math(2^exponent, 2)`
+\text{násobek druhů} = \text{násobek plochy}^{\,\hat\beta_1}
 $$
 
-Dvakrát větší ostrov má typicky asi [`r format_cz(2^exponent, 2)`krát]{.text-hgl-indigo_velvet} víc druhů — ne dvakrát.
+$$
+2^{\,\hat\beta_1} = 2^{\,`r format_cz_math(exponent, 3)`} = `r format_cz_math(2^exponent, 2)`
+$$
+
+Dvakrát větší ostrov má typicky asi [`r format_cz(2^exponent, 2)`krát]{.text-hgl-indigo_velvet} víc druhů — ne dvakrát. Exponent leží [mezi 0 a 1]{.text-hgl-orange}, proto násobek leží mezi 1 a 2.
 :::
 :::
 :::
@@ -2504,7 +3629,7 @@ Dvakrát větší ostrov má typicky asi [`r format_cz(2^exponent, 2)`krát]{.te
 :::
 
 ::: {.notes}
-Sklon na logaritmických osách se v ekologii nazývá exponent (obvykle značený z, nezaměňovat se z-skóre); pro souostroví se odhady pohybují zhruba mezi 0,2 a 0,4. Proč násobek plochy na sklon: zdvojnásobení zvětší log(plocha) o ln 2, tedy log(druhy) o sklon × ln 2; exp() to převede zpět na násobek.
+Označení od L06: $\hat\beta_0$ je intercept a $\hat\beta_1$ sklon, v pořadí řádků výstupu `summary()`. Ekologové zapisují mocninný vztah jako $S = c \cdot A^{z}$ (počet druhů $S$, plocha $A$), kde $c = e^{\hat\beta_0}$ (zde asi `r format_cz(konstanta_c, 1)`) a exponent $z = \hat\beta_1$; písmeno $z$ nezaměňovat se z-skóre. Pro souostroví se odhady exponentu pohybují zhruba mezi 0,2 a 0,4. SE sklonu je `r format_cz(tidy_mocninny$std.error[2], 3)`; 95% interval je zhruba odhad plus minus dvě SE. Proč násobek plochy na $\hat\beta_1$: zdvojnásobení zvětší log(plocha) o ln 2 (pravidlo 1), tedy log(druhy) o $\hat\beta_1 \cdot \ln 2 = \ln(2^{\hat\beta_1})$ (pravidlo 2); exp() to převede zpět na násobek $2^{\hat\beta_1}$ (pravidlo 3). Exponent mezi 0 a 1 dává násobek mezi 1 a 2, stejně jako $10^{0{,}5}$ leží mezi 1 a 10.
 :::
 
 ## Desetkrát větší ostrov má asi `r format_cz(10^exponent, 2)`krát víc druhů
@@ -2515,6 +3640,57 @@ Sklon na logaritmických osách se v ekologii nazývá exponent (obvykle značen
 data_nove_plochy <- data.frame(plocha_km2 = c(1, 10, 100, 1000))
 data_nove_plochy$pocet_druhu <-
   exp(predict(object = mod_c_mocninny, newdata = data_nove_plochy))
+
+# 95% confidence band of the typical number of species, back-transformed
+mat_pas <-
+  exp(
+    predict(
+      object = mod_c_mocninny,
+      newdata = data_mrizka_plochy,
+      interval = "confidence"
+    )
+  )
+
+data_pas_mocninny <-
+  data.frame(
+    plocha_km2 = data_mrizka_plochy$plocha_km2,
+    dolni = mat_pas[, "lwr"],
+    horni = mat_pas[, "upr"]
+  )
+
+# Islands outside the band, judged at their own area
+mat_pas_ostrovu <-
+  exp(
+    predict(
+      object = mod_c_mocninny,
+      newdata = data_ostrovy,
+      interval = "confidence"
+    )
+  )
+
+pocet_ostrovu_mimo_pas <-
+  sum(
+    data_ostrovy$pocet_druhu < mat_pas_ostrovu[, "lwr"] |
+      data_ostrovy$pocet_druhu > mat_pas_ostrovu[, "upr"]
+  )
+
+# Width of the band on the logarithmic scale, used in the notes
+vec_sirka_pasu_log <- log(mat_pas[, "upr"]) - log(mat_pas[, "lwr"])
+log_plocha_nejuzsi_pas <-
+  log(data_mrizka_plochy$plocha_km2)[which.min(vec_sirka_pasu_log)]
+krok_mrizky_log <- diff(log(data_mrizka_plochy$plocha_km2))[1]
+
+# The band describes the typical number of species, so most islands lie
+# outside it (the slide says so); in species it is widest at the largest
+# island; on the logarithmic scale it is narrowest near the mean of log area
+# (the notes say so)
+stopifnot(
+  pocet_ostrovu_mimo_pas > pocet_ostrovu / 2,
+  max(mat_pas[, "upr"] - mat_pas[, "lwr"]) ==
+    (mat_pas[, "upr"] - mat_pas[, "lwr"])[nrow(mat_pas)],
+  abs(log_plocha_nejuzsi_pas - mean(log(data_ostrovy$plocha_km2))) <=
+    krok_mrizky_log
+)
 ```
 
 ::: columns
@@ -2523,9 +3699,20 @@ data_nove_plochy$pocet_druhu <-
 #| label: zobrazit-mocninny-vztah
 #| echo: false
 #| fig-width: 7
-#| fig-height: 5
-#| fig-alt: "Ostrovy na původních osách s fialovou křivkou mocninného vztahu, která roste rychle u malých ostrovů a u velkých zpomaluje. Fialové body označují typický počet druhů pro plochy 1, 10, 100 a 1000 km²."
+#| fig-height: 4.4
+#| fig-alt: "Ostrovy na původních osách s fialovou křivkou mocninného vztahu, která roste rychle u malých ostrovů a u velkých zpomaluje, a se světle fialovým pásem 95% intervalu spolehlivosti kolem křivky; v počtu druhů je pás nejširší u největších ostrovů. Většina ostrovů leží mimo pás. Fialové body označují typický počet druhů pro plochy 1, 10, 100 a 1000 km²."
 graf_kotva +
+  ggplot2::geom_ribbon(
+    data = data_pas_mocninny,
+    mapping = ggplot2::aes(
+      x = plocha_km2,
+      ymin = dolni,
+      ymax = horni
+    ),
+    inherit.aes = FALSE,
+    fill = barva_model,
+    alpha = 0.25
+  ) +
   ggplot2::geom_line(
     data = data_krivky_kandidatu[data_krivky_kandidatu$kandidat == vec_poradi_kandidatu[3], ],
     colour = barva_model,
@@ -2552,21 +3739,18 @@ $$
 
 95% interval: `r format_cz(10^exponent_dolni, 2)` až `r format_cz(10^exponent_horni, 2)`krát
 
-<br>
+[Pás = nejistota typického počtu druhů; `r pocet_ostrovu_mimo_pas` z `r pocet_ostrovu` ostrovů leží mimo něj.]{.text-size-smaller}
 
-Porovnejte se svým [odhadem ze začátku]{.text-hgl-orange} přednášky.
-:::
-:::
 
-::: {.fragment .box-warning}
-Zpětný převod `exp()` dává [typický]{.text-hgl-orange} ostrov dané plochy (blízko mediánu), ne průměrný.
+[Porovnejte se svým [odhadem ze začátku]{.text-hgl-orange} přednášky.]{.text-size-smaller}
+:::
 :::
 
 ::: {.notes}
-Typické predikce: 1 km² ≈ `r format_cz(data_nove_plochy$pocet_druhu[1], 0)`, 10 km² ≈ `r format_cz(data_nove_plochy$pocet_druhu[2], 0)`, 100 km² ≈ `r format_cz(data_nove_plochy$pocet_druhu[3], 0)`, 1 000 km² ≈ `r format_cz(data_nove_plochy$pocet_druhu[4], 0)` druhů. Model odhaduje průměr logaritmu; po převodu exp() dostaneme geometrický průměr, který u log-normálních dat leží blízko mediánu (callback L01: medián pro šikmá data).
+Pás je 95% interval spolehlivosti pro typický počet druhů při dané ploše (callback L04: interval spolehlivosti pro průměr), ne pro jednotlivý ostrov; proto většina ostrovů leží mimo něj. Po převodu `exp()` je pás v počtu druhů nejširší u největších ostrovů; na logaritmické škále je naopak nejužší blízko průměru logaritmu plochy a k oběma koncům se rozšiřuje (callback na lekci o nejistotě: pás je nejužší u průměru prediktoru). Typické predikce: 1 km² ≈ `r format_cz(data_nove_plochy$pocet_druhu[1], 0)`, 10 km² ≈ `r format_cz(data_nove_plochy$pocet_druhu[2], 0)`, 100 km² ≈ `r format_cz(data_nove_plochy$pocet_druhu[3], 0)`, 1 000 km² ≈ `r format_cz(data_nove_plochy$pocet_druhu[4], 0)` druhů. Křivka i body jsou převedené zpět z logaritmu funkcí `exp()`, proto popisují typický ostrov dané plochy (blízko mediánu), ne průměrný. Model odhaduje průměr logaritmu; po převodu exp() dostaneme geometrický průměr, který u log-normálních dat leží blízko mediánu (callback L01: medián pro šikmá data).
 :::
 
-## Jak číst koeficient, když logaritmujeme jen jednu stranu?
+## Jak číst koeficient po logaritmování?
 
 ```{r}
 #| label: spocitat-cteni-jedne-strany
@@ -2580,42 +3764,44 @@ procento_na_sto_km2 <- 100 * (exp(100 * sklon_e) - 1)
 
 :::: {.layout-stack .layout-center-y}
 
-::: {.panel-question}
-**Ve dvojici:** Přiřaďte každé větě kandidáta B, D, nebo E.
-:::
-
 ::: columns
 ::: {.column width="32%"}
-::: {.card-question}
-**1** · Každé zdvojnásobení plochy přidá asi [`r format_cz(prirustek_na_zdvojnasobeni, 1)` druhu]{.text-hgl-indigo_velvet}.
+::: {.card-indigo .text-size-smaller}
+[B: Logaritmus plochy]{.card-title}
 
-[→ B · `pocet_druhu ~ log(plocha_km2)`]{.fragment .text-size-smaller}
-:::
-:::
-::: {.column width="32%"}
-::: {.card-question}
-**2** · Jak rychle počet druhů roste, [se mění podél křivky]{.text-hgl-indigo_velvet}.
+`pocet_druhu ~ log(plocha_km2)`
 
-[→ D · kvadratický člen: čteme predikce, ne jednotlivé koeficienty]{.fragment .text-size-smaller}
+Každé [zdvojnásobení]{.text-hgl-orange} plochy přidá asi [`r format_cz(prirustek_na_zdvojnasobeni, 1)` druhu]{.text-hgl-indigo_velvet}.
 :::
 :::
-::: {.column width="32%"}
-::: {.card-question}
-**3** · Každých 100 km² zvýší počet druhů asi o [`r format_cz(procento_na_sto_km2, 0)` %]{.text-hgl-indigo_velvet}.
+::: {.column width="32%" .fragment}
+::: {.card-indigo .text-size-smaller}
+[E: Logaritmus odezvy]{.card-title}
 
-[→ E · `log(pocet_druhu) ~ plocha_km2`]{.fragment .text-size-smaller}
+`log(pocet_druhu) ~ plocha_km2`
+
+Každých [100 km²]{.text-hgl-orange} zvýší počet druhů asi o [`r format_cz(procento_na_sto_km2, 0)` %]{.text-hgl-indigo_velvet}.
+:::
+:::
+::: {.column width="32%" .fragment}
+::: {.card-indigo .text-size-smaller}
+[C: Mocninný vztah]{.card-title}
+
+`log(pocet_druhu) ~ log(plocha_km2)`
+
+Každé [zdvojnásobení]{.text-hgl-orange} plochy [vynásobí]{.text-hgl-indigo_velvet} počet druhů asi `r format_cz(2^exponent, 2)`krát.
 :::
 :::
 :::
 
 ::: {.fragment .takeaway-strip}
-Logaritmus [prediktoru]{.text-hgl-orange} → přírůstek na zdvojnásobení · logaritmus [odezvy]{.text-hgl-orange} → procento na jednotku · oba → násobek
+Logaritmus [prediktoru]{.text-hgl-orange} → přírůstek na zdvojnásobení; logaritmus [odezvy]{.text-hgl-orange} → procento na jednotku; oba → násobek
 :::
 
 ::::
 
 ::: {.notes}
-B: sklon × ln 2. E: exp(100 × sklon); pro malé sklony je 100 × sklon přibližně procento na jednotku. D: u paraboly jsou predikce mimo rozsah pozorovaných ploch obzvlášť riskantní.
+Označení od L06: $\hat\beta_1$ je odhadnutý sklon. B: přírůstek na zdvojnásobení je $\hat\beta_1 \cdot \ln 2$. E: násobek na 100 km² je $\exp(100 \cdot \hat\beta_1)$; pro malé sklony je $100 \cdot \hat\beta_1$ přibližně procento na jednotku. C známe z předchozích snímků. D (kvadratický člen) jednoduchou větu nemá: jak rychle počet druhů roste, se mění podél křivky, proto čteme predikce, ne jednotlivé koeficienty; predikce mimo rozsah pozorovaných ploch jsou u paraboly obzvlášť riskantní.
 :::
 
 ## Zmizí oblouk v residuích stromů po logaritmu průměru kmene?
@@ -2623,22 +3809,16 @@ B: sklon × ln 2. E: exp(100 × sklon); pro malé sklony je 100 × sklon přibli
 ```{r}
 #| label: odhadnout-stromy
 #| include: false
-data_stromy <- read.csv(file = here::here("data", "allometrie_stromu.csv"))
-data_stromy$druh_stromu <- factor(x = data_stromy$druh_stromu)
-
-mod_stromy_primka <- lm(
-  formula = vyska_stromu_m ~ prumer_kmene_cm + druh_stromu,
-  data = data_stromy
-)
-
+# data_stromy and mod_stromy_primka (model Posun mezi druhy) come from the
+#   slide with the earlier models
 mod_stromy_log <- lm(
   formula = vyska_stromu_m ~ log(prumer_kmene_cm) + druh_stromu,
   data = data_stromy
 )
 
 vec_modely_stromu <- c(
-  "Průměr kmene (minulá lekce)",
-  "Logaritmus průměru kmene"
+  "Posun mezi druhy (minulá lekce)",
+  "Posun mezi druhy s logaritmem průměru"
 )
 
 data_residua_stromu <-
@@ -2655,16 +3835,59 @@ data_residua_stromu <-
     )
   ) |>
   dplyr::mutate(model = factor(x = model, levels = vec_modely_stromu))
+
+# AIC of the two models on the same 63 trees; Delta AIC as in the previous
+# lesson (AIC minus the lowest AIC of the pair)
+aic_stromy_primka <- AIC(object = mod_stromy_primka)
+aic_stromy_log <- AIC(object = mod_stromy_log)
+delta_aic_stromy <- aic_stromy_primka - min(aic_stromy_primka, aic_stromy_log)
+
+# Fitted heights named on the slide (a graphical choice) and the trees in
+# that band, judged on the residuals of the logarithm model
+odhad_dolni_pas <- 10
+odhad_horni_pas <- 20
+
+data_residua_stromu_log <-
+  data_residua_stromu[data_residua_stromu$model == vec_modely_stromu[2], ]
+
+v_pasu <-
+  data_residua_stromu_log$odhad >= odhad_dolni_pas &
+  data_residua_stromu_log$odhad <= odhad_horni_pas
+
+pocet_stromu_v_pasu <- sum(v_pasu)
+pocet_stromu_v_pasu_pod_nulou <-
+  sum(v_pasu & data_residua_stromu_log$residuum < 0)
+
+# The smoother drawn by geom_smooth() (loess, default settings)
+vyhlazeni_log <-
+  stats::loess(residuum ~ odhad, data = data_residua_stromu_log)
+
+vyhlazeni_v_pasu <-
+  stats::predict(
+    object = vyhlazeni_log,
+    newdata = data.frame(
+      odhad = seq(from = odhad_dolni_pas, to = odhad_horni_pas, by = 0.5)
+    )
+  )
+
+# The slide says that the smoother stays below zero in the band and that
+# all trees in it lie below zero; both rest on few trees
+stopifnot(
+  aic_stromy_log < aic_stromy_primka,
+  pocet_stromu_v_pasu > 0,
+  pocet_stromu_v_pasu_pod_nulou == pocet_stromu_v_pasu,
+  all(vyhlazeni_v_pasu < 0)
+)
 ```
 
-Výška roste s průměrem kmene [stále pomaleji]{.text-hgl-orange}. Co udělá s obloukem z minulé lekce logaritmus průměru kmene?
+Výška roste s průměrem kmene [stále pomaleji]{.text-hgl-orange}. Co udělá s obloukem (nelinearitou) z minulé lekce logaritmus průměru kmene?
 
 ::: {.fragment}
 ```{r}
 #| label: zobrazit-residua-stromu
 #| echo: false
 #| fig-height: 2.9
-#| fig-alt: "Dva grafy residuí modelů výšky stromů s oranžovou vyhlazenou křivkou. Vlevo s průměrem kmene tvoří křivka zřetelný oblouk. Vpravo s logaritmem průměru je křivka plošší; u stromů s odhadnutou výškou zhruba 10 až 20 m zůstává pod nulou, pro vyšší stromy leží u nuly."
+#| fig-alt: !expr 'paste0("Dva grafy residuí modelů výšky stromů s oranžovou vyhlazenou křivkou. Vlevo model Posun mezi druhy z minulé lekce: křivka tvoří zřetelný oblouk. Vpravo model s logaritmem průměru kmene: křivka je plošší; u stromů s odhadnutou výškou ", odhad_dolni_pas, " až ", odhad_horni_pas, " m zůstává pod nulou, pro vyšší stromy leží u nuly.")'
 ggplot2::ggplot(
   data = data_residua_stromu,
   mapping = ggplot2::aes(x = odhad, y = residuum)
@@ -2686,11 +3909,11 @@ ggplot2::ggplot(
 :::
 
 ::: {.fragment .text-size-smaller}
-Oblouk se [zploštil]{.text-hgl-orange}, ale nezmizel: stromy s odhadnutou výškou kolem 10–20 m model stále [přeceňuje]{.text-hgl-orange}. AIC `r format_cz(AIC(mod_stromy_primka), 0)` → [`r format_cz(AIC(mod_stromy_log), 0)`]{.text-hgl-indigo_velvet} — porovnat smíme, odezva je stejná.
+Oblouk (nelinearita) se [zploštil]{.text-hgl-orange}, ale nezmizel: stromy s odhadnutou výškou `r odhad_dolni_pas`–`r odhad_horni_pas` m model stále [přeceňuje]{.text-hgl-orange} (všech `r pocet_stromu_v_pasu` stromů v tomto pásmu leží pod nulou). AIC `r format_cz(aic_stromy_primka, 1)` → [`r format_cz(aic_stromy_log, 1)`]{.text-hgl-indigo_velvet}, tedy o `r format_cz(delta_aic_stromy, 1)` nižší (z nezaokrouhlených hodnot): porovnat smíme, odezva je stejná.
 :::
 
 ::: {.notes}
-Odpověď na otázku z L09: tvar vztahu byl hlavní, i když ne jediný problém. Residua pod nulou = model výšku přeceňuje; nejnižší stromy (odhad pod 10 m) leží mírně nad nulou. Kvadratický model stromů by měl AIC ještě nižší, ale jeho parabola pro nejširší stromy predikuje nižší výšku — stejná lekce jako u ostrovů (viz skripta).
+Odpověď na otázku z L09: tvar vztahu byl hlavní, i když ne jediný problém. Residua pod nulou = model výšku přeceňuje. Závěr o pásmu `r odhad_dolni_pas`–`r odhad_horni_pas` m stojí jen na `r pocet_stromu_v_pasu` stromech, proto ho čteme opatrně. Kvadratický model stromů by měl AIC ještě nižší, ale jeho parabola pro nejširší stromy predikuje nižší výšku — stejná lekce jako u ostrovů (viz skripta).
 :::
 
 # Závěr
@@ -2713,7 +3936,7 @@ Odpověď na otázku z L09: tvar vztahu byl hlavní, i když ne jediný problém
 
 <br>
 
-[40 s sami · ve dvojici porovnejte]{.text-size-smaller}
+[40 s sami; ve dvojici porovnejte]{.text-size-smaller}
 
 „Počet druhů roste s plochou ostrova ____, protože ____.“
 
@@ -2749,7 +3972,7 @@ Podle [mocninného vztahu]{.text-hgl-indigo_velvet} s exponentem asi `r format_c
 
 - jen `r pocet_ostrovu` ostrovů;
 - odezva je [počet]{.text-hgl-orange} — modely pro počty poznáme v jedné z dalších lekcí;
-- ostrovy jednoho souostroví nemusí být [nezávislé]{.text-hgl-orange}.
+- nezávislost ostrovů grafy [nerozhodnou]{.text-hgl-orange}.
 :::
 :::
 :::
@@ -2766,8 +3989,8 @@ Plocha souvisí i s dalšími vlastnostmi ostrova (nadmořská výška, rozmanit
 ::: {.column width="56%"}
 ::: incremental
 1. Položte biologickou otázku a prohlédněte [tvar rozdělení]{.text-hgl-graphite}.
-2. Odhadněte nejjednodušší model a zkontrolujte [residua]{.text-hgl-orange}.
-3. Ptejte se, jaký tvar vztahu předpovídá biologie.
+2. Odhadněte nejjednodušší model a projděte [pět kontrol]{.text-hgl-orange}.
+3. Ptejte se, jaký tvar vztahu plyne z biologie.
 4. Převeďte tvrzení na [kandidátní formule]{.text-hgl-indigo_velvet} s `log()` nebo `I(x^2)`.
 5. Porovnejte je na původní škále, residui a AIC [se stejnou odezvou]{.text-hgl-orange}.
 6. Interpretujte v původních jednotkách: násobky, zdvojnásobení, procenta.
@@ -2783,13 +4006,20 @@ Plocha souvisí i s dalšími vlastnostmi ostrova (nadmořská výška, rozmanit
 :::
 :::
 
+::: {.notes}
+Postup platí i pro jiná data. Krok 2 odkazuje na pět kontrol ze snímku o přímce ostrovů: grafy residuí, Q–Q graf, Cookova vzdálenost s 4/n a nezávislost podle uspořádání studie; test normality číst až po grafech a s ohledem na počet pozorování. Transformaci volíme z biologického důvodu, ne kvůli p-hodnotě testu.
+:::
+
 ## Co si odnést
 
 :::: {.layout-stack .layout-center-y}
 
+::: {.box-rule}
+Lineární model očekává [správný tvar vztahu]{.text-hgl-orange}, [nezávislá pozorování]{.text-hgl-orange}, [stejný rozptyl]{.text-hgl-orange} a [přibližně normální residua]{.text-hgl-orange} (od nejdůležitějšího). Po každém modelu to zkontrolujte, spolu s vlivem jednotlivých pozorování.
+:::
+
 ::: incremental
-- Mnoho biologických veličin je [pravostranně šikmých]{.text-hgl-orange}: hranice v nule a růst násobením.
-- Lineární model předpokládá přibližně normální [residua]{.text-hgl-orange}, ne odezvu nebo prediktor.
+- Přibližně normální mají být residua, ne odezva nebo prediktor; mnoho biologických veličin je [pravostranně šikmých]{.text-hgl-orange}.
 - Jednotky, centrování a z-skóre mění [jen polohu a měřítko]{.text-hgl-graphite}; logaritmus a odmocnina [mění tvar]{.text-hgl-orange}.
 - Logaritmus převádí násobky na stejné kroky, a proto z [mocninného vztahu]{.text-hgl-indigo_velvet} udělá přímku.
 - AIC porovnáváme jen při [stejné odezvě]{.text-hgl-orange}; koeficienty po transformaci čteme jako násobky nebo přírůstky.
@@ -2797,7 +4027,11 @@ Plocha souvisí i s dalšími vlastnostmi ostrova (nadmořská výška, rozmanit
 
 ::::
 
-[Data: M. P. Johnson & P. H. Raven (1973) · `faraway::galamiss` · GPL; stromy: `lgrdata::allometry` · CC0]{.footer}
+[Data: Johnson & Raven (1973), `faraway::galamiss`, GPL; stromy: `lgrdata::allometry`, CC0]{.footer}
+
+::: {.notes}
+Hlavní sdělení lekce je v rámečku: co lineární model očekává a že to kontrolujeme po každém modelu. Pak čtyři věty k transformacím; nechat je chvíli přečíst. Pak přejít k závěrečné otázce o nezávislosti ostrovů (druhý nejdůležitější předpoklad, z grafů ho nepoznáme).
+:::
 
 ## Jsou ostrovy jednoho souostroví nezávislá pozorování?
 
@@ -2827,5 +4061,5 @@ include_optional_figure(data_source = "ostrovy_propojeni.png")
 ::::
 
 ::: {.notes}
-Neodpovídat. Ilustrace: ptáci a mořské proudy přenášejí semena mezi ostrovy, takže sousední ostrovy nejsou úplně oddělené. Na otázku závislých pozorování navazuje příští lekce. Modely, které pracují přímo s počty a podíly, přijdou v další lekci po ní.
+Neodpovídat. Ilustrace: ptáci a mořské proudy přenášejí semena mezi ostrovy, takže sousední ostrovy nejsou úplně oddělené. Modely, které pracují přímo s počty a s odezvami typu ano/ne, přijdou v příští lekci. Na otázku závislých pozorování navazuje poslední lekce.
 :::

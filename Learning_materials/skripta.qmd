@@ -300,6 +300,7 @@ Než na tuto otázku odpovíme, musíme se naučit popisovat **tvar**: tvar `r r
 
 Po prostudování lekce budete umět:
 
+- po každém `r render_glossary_term("linearni-model", display = "lineárním modelu")` zkontrolovat, zda splňuje své předpoklady (tvar vztahu, nezávislost pozorování, stejný rozptyl a přibližně normální tvar `r render_glossary_term("residuum", display = "residuí")`), a posoudit, co jejich porušení znamená pro závěr;
 - popsat tvar `r render_glossary_term("rozdeleni", display = "rozdělení")` proměnné nebo `r render_glossary_term("residuum", display = "residuí")` pomocí `r render_glossary_term("histogram", display = "histogramu")` a `r render_glossary_term("qq-graf", display = "Q–Q grafu")` a posoudit, zda je tento tvar pro `r render_glossary_term("linearni-model", display = "lineární model")` podstatný;
 - rozlišit `r render_glossary_term("transformace", display = "transformace")`, které mění jen polohu a měřítko hodnot (změna jednotek, `r render_glossary_term("centrovani", display = "centrování")`, `r render_glossary_term("z-skore", display = "z-skóre")`), od transformací, které mění tvar (`r render_glossary_term("logaritmus", display = "logaritmus")`, odmocnina);
 - rozpoznat `r render_glossary_term("nelinearita", display = "zakřivený vztah")` v datech a navrhnout jednoduché řešení;
